@@ -1,0 +1,24 @@
+/* NAVER Map Redesign — tokens.json의 light 값을 CSS 변수로 옮긴 것. 값은 tokens.json 그대로이며 새로 만든 값은 없다. */
+:root{
+--gray-00:#ffffff;--gray-50:#f7f8fa;--gray-100:#f1f3f6;--gray-200:#e5e8ec;--gray-300:#d3d7dd;--gray-400:#aeb4bd;--gray-500:#828892;--gray-600:#646a74;--gray-700:#4b5059;--gray-800:#2e3138;--gray-900:#1e1e23;
+--green-500:#03c75a;--green-700:#007a37;--green-100:#e5f9ed;
+--blue-500:#0b6ff0;--blue-700:#0062d6;--blue-100:#f0f6fc;
+--red-600:#d41c30;--orange-700:#a85800;
+--bg-layer-default:#ffffff;--bg-layer-basement:#f1f3f6;--bg-layer-floating:#ffffff;
+--bg-neutral-weak:#f1f3f6;--bg-neutral-weak-pressed:#e5e8ec;--bg-neutral-solid:#1e1e23;
+--bg-selected:var(--blue-100);--bg-brand-solid:var(--green-500);--bg-brand-weak:var(--green-100);--bg-accent-solid:var(--blue-500);
+--bg-accent-halo:rgba(11,111,240,0.14);--bg-warning-weak:#fff3e0;--bg-overlay:rgba(0,0,0,0.45);
+--fg-neutral:var(--gray-900);--fg-neutral-muted:var(--gray-700);--fg-neutral-subtle:var(--gray-600);--fg-placeholder:var(--gray-500);--fg-disabled:var(--gray-400);
+--fg-on-neutral-solid:#ffffff;--fg-on-brand:#ffffff;--fg-brand:var(--green-700);--fg-accent:var(--blue-700);--fg-arrival:var(--red-600);
+--crowd-low:#0f7a34;--crowd-mid:var(--orange-700);--crowd-high:var(--red-600);
+--stroke-subtle:#eceef1;--stroke-default:#dfe2e7;--stroke-control:var(--gray-500);--stroke-strong:var(--gray-900);--focus-ring:var(--blue-700);
+--line-bus-trunk:#366ce4;--line-bus-branch:#3cb44a;--line-bus-village:#6aa820;--line-bus-express:#e8433a;--line-bus-general:#12988c;--line-subway-2:#3cb44a;--line-walk:var(--gray-300);
+--map-land:#eef0f3;--map-block:#e4e7ec;--map-road:#ffffff;--map-water:#cbe0f6;--map-park:#d8ecd4;
+--static-white:#ffffff;--static-black:#000000;--device-bezel:#1a1a1d;--device-edge:#57575e;
+--font-sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-16:16px;--space-20:20px;--space-24:24px;--space-32:32px;--space-40:40px;
+--radius-4:4px;--radius-6:6px;--radius-8:8px;--radius-12:12px;--radius-16:16px;--radius-20:20px;--radius-24:24px;--radius-full:9999px;
+--shadow-1:0 1px 2px rgba(0,0,0,0.06);--shadow-2:0 4px 16px rgba(0,0,0,0.14);--shadow-3:0 -4px 24px rgba(0,0,0,0.12);
+--shadow-device:0 40px 80px rgba(20,24,32,0.28),0 12px 24px rgba(20,24,32,0.16);
+--frame-width:402px;--frame-height:874px;--safe-top:62px;--safe-bottom:34px;--island-width:126px;--island-height:37px;--island-top:14px;--screen-radius:62px;--bezel-width:10px;--device-radius:72px;--gutter:16px;--cta-height:54px;
+}

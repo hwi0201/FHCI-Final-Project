@@ -1,0 +1,676 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--gray-00:#ffffff;--gray-50:#f7f8fa;--gray-100:#f1f3f6;--gray-200:#e5e8ec;--gray-300:#d3d7dd;--gray-400:#aeb4bd;--gray-500:#828892;--gray-600:#646a74;--gray-700:#4b5059;--gray-800:#2e3138;--gray-900:#1e1e23;--green-500:#03c75a;--green-700:#007a37;--green-100:#e5f9ed;--blue-500:#0b6ff0;--blue-700:#0062d6;--blue-100:#f0f6fc;--red-600:#d41c30;--orange-700:#a85800;--bg-layer-default:#ffffff;--bg-layer-basement:#f1f3f6;--bg-layer-floating:#ffffff;--bg-neutral-weak:#f1f3f6;--bg-neutral-weak-pressed:#e5e8ec;--bg-neutral-solid:#1e1e23;--bg-selected:#f0f6fc;--bg-brand-solid:#03c75a;--bg-brand-weak:#e5f9ed;--bg-accent-solid:#0b6ff0;--bg-accent-halo:#0b6ff024;--bg-warning-weak:#fff3e0;--bg-overlay:#00000073;--fg-neutral:#1e1e23;--fg-neutral-muted:#4b5059;--fg-neutral-subtle:#646a74;--fg-placeholder:#828892;--fg-disabled:#aeb4bd;--fg-on-neutral-solid:#ffffff;--fg-on-brand:#ffffff;--fg-brand:#007a37;--fg-accent:#0062d6;--fg-arrival:#d41c30;--crowd-low:#0f7a34;--crowd-mid:#a85800;--crowd-high:#d41c30;--stroke-subtle:#eceef1;--stroke-default:#dfe2e7;--stroke-control:#828892;--stroke-strong:#1e1e23;--focus-ring:#0062d6;--line-bus-trunk:#366ce4;--line-bus-branch:#3cb44a;--line-bus-village:#6aa820;--line-bus-express:#e8433a;--line-bus-general:#12988c;--line-subway-2:#3cb44a;--line-walk:#d3d7dd;--map-land:#eef0f3;--map-block:#e4e7ec;--map-road:#ffffff;--map-water:#cbe0f6;--map-park:#d8ecd4;--static-white:#ffffff;--static-black:#000000;--device-bezel:#1a1a1d;--device-edge:#57575e;--shadow-1:0 1px 2px rgba(0,0,0,0.06);--shadow-2:0 4px 16px rgba(0,0,0,0.14);--shadow-3:0 -4px 24px rgba(0,0,0,0.12);--shadow-device:0 40px 80px rgba(20,24,32,0.28), 0 12px 24px rgba(20,24,32,0.16);--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-16:16px;--space-20:20px;--space-24:24px;--space-32:32px;--space-40:40px;--radius-4:4px;--radius-6:6px;--radius-8:8px;--radius-12:12px;--radius-16:16px;--radius-20:20px;--radius-24:24px;--radius-full:9999px;--frame-width:402px;--frame-height:874px;--safe-top:62px;--safe-bottom:34px;--island-width:126px;--island-height:37px;--island-top:14px;--screen-radius:62px;--bezel-width:10px;--device-radius:72px;--gutter:16px;--cta-height:54px;--font-sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;--text-numeral:700 34px/40px var(--font-sans);--text-title1:700 24px/30px var(--font-sans);--text-title2:700 20px/26px var(--font-sans);--text-title3:700 18px/24px var(--font-sans);--text-headline:700 16px/22px var(--font-sans);--text-body:400 16px/22px var(--font-sans);--text-callout:500 15px/20px var(--font-sans);--text-label:700 17px/22px var(--font-sans);--text-subhead:400 14px/20px var(--font-sans);--text-subheadStrong:600 14px/20px var(--font-sans);--text-caption:400 13px/18px var(--font-sans);--text-captionStrong:700 13px/18px var(--font-sans);--text-micro:500 12px/16px var(--font-sans);--text-tiny:700 11px/14px var(--font-sans);}}</style>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>길찾기 프로토타입 B</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nmap-tokens.css">
+<link rel="stylesheet" href="ds/nmap/components/bundle.css">
+<script src="ds/nmap/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Pretendard Variable";src:url(./assets/f35c7052d93ca27819940fc50e66828c.woff2) format("woff2");font-weight:45 920;font-style:normal;font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg-layer-basement)}
+
+/* ===== 실제 앱 화면 구조(rx-*): 레퍼런스 캡처에 맞춘 레이아웃. 색은 토큰을 쓴다. ===== */
+.rx-top{flex-shrink:0;background:var(--bg-layer-default)}
+.rx-field{margin:var(--space-4) 18px 0;height:46px;border-radius:var(--radius-12);box-shadow:inset 0 0 0 1px var(--stroke-default);display:flex;align-items:center;gap:var(--space-8);padding:0 var(--space-4) 0 18px;font-size:16px;line-height:22px;color:var(--fg-neutral)}
+.rx-field__place{display:flex;align-items:center;gap:var(--space-8);min-width:0;white-space:nowrap}
+.rx-field__arrow{width:16px;height:16px;color:var(--fg-neutral-subtle)}
+.rx-field__spacer{flex:1}
+.rx-dot{flex-shrink:0;width:12px;height:12px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 3px var(--green-500),0 0 0 3px var(--green-100)}
+.rx-dot--end{box-shadow:inset 0 0 0 3px var(--line-bus-express),0 0 0 3px var(--bg-warning-weak)}
+.rx-field--back{margin-left:0;flex:1;min-width:0}
+.rx-fieldrow{display:flex;align-items:center;padding:var(--space-4) 18px 0 var(--space-4)}
+.rx-fieldrow .rx-field{margin:0}
+.rx-modes{display:grid;grid-template-columns:auto 1fr 1fr 1fr;align-items:center;justify-items:center;padding:var(--space-12) 18px var(--space-8) 30px}
+.rx-modepill{justify-self:start;display:inline-flex;align-items:center;gap:var(--space-6);height:32px;padding:0 var(--space-12) 0 var(--space-10);border:0;border-radius:var(--radius-full);background:var(--bg-accent-solid);color:var(--static-white);font-size:15px;line-height:20px;font-weight:600}
+.rx-modepill .nm-ico{width:20px;height:20px}
+.rx-modebtn{width:44px;height:44px;border:0;background:none;border-radius:var(--radius-12);display:inline-flex;align-items:center;justify-content:center;color:var(--fg-neutral);padding:0}
+.rx-modebtn:active{background:var(--bg-neutral-weak)}
+.rx-tabs{display:flex;gap:var(--space-20);padding:0 18px;height:46px;border-top:1px solid var(--stroke-subtle);border-bottom:1px solid var(--stroke-subtle)}
+.rx-tab{border:0;background:none;padding:0 var(--space-2);font-size:15px;line-height:20px;font-weight:500;color:var(--fg-placeholder);box-shadow:none}
+.rx-tab b{font-weight:700;margin-left:var(--space-2)}
+.rx-tab.is-selected{color:var(--fg-neutral);font-weight:700;box-shadow:inset 0 -2px 0 var(--fg-neutral)}
+.rx-tab:active{color:var(--fg-neutral)}
+.rx-sort{display:flex;align-items:center;justify-content:space-between;padding:var(--space-12) 18px}
+.rx-sort button{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:var(--space-2);font-size:14px;line-height:20px;color:var(--fg-neutral)}
+.rx-sort button .nm-ico{width:16px;height:16px}
+.rx-sort__when{font-size:15px !important;font-weight:700}
+.rx-sort__when span{color:var(--fg-accent);font-weight:500;margin-right:var(--space-4)}
+.rx-sort__when span b{font-weight:700}
+.rx-list{background:var(--bg-layer-basement);padding-top:var(--space-4)}
+.rx-card{background:var(--bg-layer-default);padding:var(--space-16) 18px 18px;cursor:pointer}
+.rx-card+.rx-card{margin-top:var(--space-8)}
+.rx-card:active{background:var(--gray-50)}
+.rx-card__top{display:flex;align-items:center;justify-content:space-between;min-height:22px}
+.rx-card__label{font-size:14px;line-height:20px;font-weight:700;color:var(--fg-accent)}
+.rx-card__tools{display:flex;align-items:center;gap:var(--space-8);margin-left:auto;color:var(--fg-disabled)}
+.rx-card__tools>.nm-ico{width:18px;height:18px}
+.rx-pill{flex-shrink:0;height:28px;padding:0 var(--space-10);border:0;border-radius:var(--radius-full);background:var(--bg-layer-default);box-shadow:inset 0 0 0 1px var(--stroke-default);font-size:13px;line-height:18px;font-weight:500;color:var(--fg-neutral);white-space:nowrap}
+.rx-pill:active{background:var(--bg-neutral-weak)}
+.rx-time{display:flex;align-items:baseline;gap:var(--space-8)}
+.rx-time__num{font-size:29px;line-height:34px;font-weight:700;letter-spacing:-.01em;color:var(--fg-neutral)}
+.rx-time__num small{font-size:17px;line-height:22px;font-weight:500;margin-left:2px}
+.rx-pass{align-self:center;display:block;width:60px;height:13.7px}
+.rx-meta{margin-top:var(--space-2);display:flex;align-items:center;gap:var(--space-8);font-size:16px;line-height:22px;color:var(--fg-neutral-muted)}
+.rx-meta i{width:1px;height:10px;background:var(--stroke-default)}
+.rx-bar{margin-top:var(--space-12);display:flex;align-items:center;height:14px;border-radius:var(--radius-full);background:var(--gray-200)}
+.rx-seg{position:relative;height:100%;min-width:38px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:14px;font-weight:600;color:var(--fg-neutral-subtle);white-space:nowrap}
+.rx-seg--line{background:var(--lc);color:var(--static-white);border-radius:var(--radius-full)}
+.rx-seg__ico{position:absolute;left:0;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:var(--radius-full);background:var(--lc,var(--gray-400));color:var(--static-white);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--bg-layer-default)}
+.rx-seg__ico .nm-ico{width:12px;height:12px}
+.rx-legs{position:relative;margin-top:var(--space-16);padding-top:var(--space-12);border-top:1px solid var(--stroke-subtle);display:flex;flex-direction:column;gap:var(--space-12)}
+.rx-legs::before{content:"";position:absolute;left:8px;top:36px;bottom:10px;width:1px;background:var(--stroke-default)}
+.rx-leg{position:relative;display:flex;align-items:flex-start;gap:var(--space-8)}
+.rx-leg__kind{flex:0 0 82px;display:flex;align-items:center;gap:var(--space-4);font-size:15px;line-height:22px;font-weight:700;color:var(--lc,var(--fg-neutral-muted));background:none}
+.rx-leg__kind .nm-ico{width:18px;height:18px;background:var(--bg-layer-default)}
+.rx-leg__ring{width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:var(--bg-layer-default)}
+.rx-leg__ring i{width:9px;height:9px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 2px var(--gray-500)}
+.rx-leg__body{flex:1;min-width:0}
+.rx-leg__stop{font-size:15px;line-height:22px;font-weight:500;color:var(--fg-neutral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-leg__sub{margin-top:var(--space-4);display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-6);font-size:13px;line-height:18px;color:var(--fg-neutral-subtle)}
+.rx-leg__sub b{color:var(--fg-arrival);font-weight:500;font-size:14px}
+.rx-leg__sub i{width:1px;height:10px;background:var(--stroke-default)}
+.rx-leg__pills{display:flex;gap:var(--space-4)}
+.rx-go{margin-top:var(--space-16);width:100%;height:42px;border:0;border-radius:var(--radius-8);background:var(--bg-layer-default);box-shadow:inset 0 0 0 1px var(--gray-300);display:flex;align-items:center;justify-content:center;gap:var(--space-6);font-size:15px;line-height:20px;font-weight:700;color:var(--fg-accent);transition:transform .12s ease-out,background-color .12s ease-out}
+.rx-go .nm-ico{width:18px;height:18px}
+.rx-go:active{transform:scale(.97);background:var(--bg-neutral-weak)}
+.rx-summary{flex-shrink:0}
+.nm-btn.rx-primary{background:var(--bg-accent-solid);color:var(--static-white)}
+
+/* ===== 상태바: iOS 글리프 ===== */
+.rx-sys{display:flex;align-items:center;gap:var(--space-6);height:22px}
+.rx-sys svg{display:block}
+/* ===== 경로 상세: 지도 위 시트 (레퍼런스 캡처 구조) ===== */
+.rx-dmap{flex:0 0 142px}
+.rx-dmap svg,.proto-nav .nm-map svg{width:100%;height:100%;display:block}
+.rx-dnav{position:absolute;left:var(--space-12);right:0;top:calc(var(--safe-top) + var(--space-2));display:flex;align-items:center;gap:var(--space-8)}
+.rx-dnav .nm-iconbtn{width:42px;height:42px}
+.rx-rpills{flex:1;min-width:0;display:flex;gap:var(--space-8);overflow:hidden;padding:var(--space-8) 0}
+.rx-rpill{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);height:36px;padding:0 14px;border-radius:var(--radius-full);background:var(--bg-layer-floating);box-shadow:var(--shadow-2);font-size:15px;line-height:20px;font-weight:700;color:var(--fg-neutral);white-space:nowrap}
+.rx-rpill>span:last-child{font-weight:500}
+.rx-rpill i:not(.ic){width:1px;height:12px;background:var(--stroke-default)}
+.rx-rpill .nm-ico{width:18px;height:18px;color:var(--fg-accent)}
+.rx-rpill.is-selected{background:var(--bg-accent-solid);color:var(--static-white)}
+.rx-rpill.is-selected .nm-ico{color:inherit}
+
+.rx-dsheet{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1;margin-top:calc(-1 * var(--space-24));background:var(--bg-layer-floating);border-radius:var(--radius-24) var(--radius-24) 0 0;box-shadow:var(--shadow-3)}
+.rx-dsheet .rx-summary{padding:var(--space-8) 18px var(--space-16);border-bottom:1px solid var(--stroke-subtle);background:none}
+.rx-summary__pin{margin-left:auto;align-self:center;color:var(--fg-disabled);display:flex}
+.rx-summary__pin .nm-ico{width:20px;height:20px}
+.rx-bar--labeled{margin-bottom:var(--space-24)}
+.rx-seg__label{position:absolute;left:var(--space-2);top:100%;margin-top:var(--space-6);font-size:12px;line-height:16px;font-weight:700;color:var(--lc);transition:color 250ms ease-out}
+.rx-asof{padding:var(--space-12) 18px;font-size:14px;line-height:20px;color:var(--fg-neutral-subtle);border-bottom:1px solid var(--stroke-subtle)}
+.rx-tl{padding:0 18px var(--space-24) var(--space-8)}
+.rx-step{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:var(--space-8);position:relative}
+.rx-step__rail{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:var(--space-16)}
+.rx-step__rail::before{content:"";position:absolute;left:50%;margin-left:-4px;top:30px;bottom:-30px;width:8px;background:var(--lc)}
+.rx-step--walk .rx-step__rail::before{width:0;margin-left:-3px;background:none;border-left:6px dotted var(--gray-300)}
+.rx-step--end .rx-step__rail::before{display:none}
+.rx-step__rail>*{position:relative;z-index:1}
+.rx-ring{width:26px;height:26px;border-radius:var(--radius-full);background:var(--bg-layer-default);box-shadow:inset 0 0 0 2.5px var(--lc);color:var(--lc);display:flex;align-items:center;justify-content:center}
+.rx-ring .nm-ico{width:14px;height:14px}
+.rx-ring--walk{box-shadow:inset 0 0 0 2.5px var(--gray-500);color:var(--gray-600)}
+.rx-pinmark{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--green-500);display:flex;align-items:center;justify-content:center}
+.rx-pinmark span{transform:rotate(45deg);font-size:10px;line-height:12px;font-weight:700;color:var(--static-white)}
+.rx-pinmark--end{background:var(--line-bus-express)}
+.rx-chip{margin-top:var(--space-10);height:20px;padding:0 var(--space-4);border-radius:var(--radius-6);background:var(--bg-layer-default);box-shadow:inset 0 0 0 1px var(--stroke-default);font-size:11px;line-height:20px;font-weight:600;color:var(--fg-neutral)}
+.rx-step__body{min-width:0;padding:var(--space-16) 0;border-bottom:1px solid var(--stroke-subtle)}
+.rx-step--end .rx-step__body{border-bottom:0}
+.rx-step__title{display:flex;align-items:center;gap:var(--space-8);min-height:28px;font-size:17px;line-height:24px;font-weight:700;color:var(--fg-neutral)}
+.rx-step__title>span:first-child{flex:1;min-width:0}
+.rx-pinbtn{flex-shrink:0;display:block;width:32px;height:32px}
+.rx-pinbtn .nm-ico{width:16px;height:16px}
+.rx-step__sub{font-size:14px;line-height:20px;color:var(--fg-neutral-subtle)}
+.rx-step__walk{margin-top:var(--space-8);display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-6);font-size:16px;line-height:22px;color:var(--fg-neutral-subtle)}
+.rx-step__walk b,.rx-step__more b{color:var(--fg-neutral);font-weight:700}
+.rx-step__more{margin-top:var(--space-16);border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:var(--space-4);font-size:15px;line-height:20px;color:var(--fg-neutral-subtle)}
+.rx-step__more .nm-ico{width:16px;height:16px;color:var(--fg-neutral)}
+.rx-bottom{flex-shrink:0;display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) 18px calc(var(--safe-bottom) + var(--space-8));background:var(--bg-layer-floating);border-top:1px solid var(--stroke-subtle)}
+.rx-bottom__eta{flex:1;min-width:0;display:flex;flex-direction:column;color:var(--fg-accent);font-size:14px;line-height:20px;white-space:nowrap}
+.rx-bottom__eta b{font-size:17px;line-height:22px;font-weight:700}
+.rx-bbtn{flex-shrink:0;height:42px;padding:0 var(--space-16);border:0;border-radius:var(--radius-full);background:var(--bg-layer-default);box-shadow:inset 0 0 0 1px var(--stroke-default);display:inline-flex;align-items:center;gap:var(--space-6);font-size:15px;line-height:20px;font-weight:700;color:var(--fg-accent);transition:transform .12s ease-out}
+.rx-bbtn:active{transform:scale(.97)}
+.rx-bbtn .nm-ico{width:18px;height:18px}
+.rx-bbtn--solid{background:var(--bg-accent-solid);color:var(--static-white);box-shadow:none}
+.proto-swap .rx-step__rail::before,.proto-swap .rx-ring{transition:background-color 250ms ease-out,color 250ms ease-out,box-shadow 250ms ease-out}
+
+/* ===== 새로고침: 15초 카운트다운, 0초가 되면 한 바퀴 돌고 다시 15초 ===== */
+.rx-fab{position:absolute;right:18px;bottom:calc(var(--safe-bottom) + var(--cta-height) + var(--space-24));z-index:14;width:52px;height:52px;border:0;padding:0;border-radius:var(--radius-full);background:none;color:var(--static-white);box-shadow:var(--shadow-2);display:flex;align-items:center;justify-content:center;transition:transform 250ms ease-out}
+.rx-fab{transition:transform 250ms ease-out,opacity 150ms ease-out}
+.rx-fab:active{transform:scale(.97)}
+.rx-fab.is-raised{transform:translateY(-60px)}
+.rx-fab svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+.rx-fab__count{position:relative;left:-2px;font-size:13px;line-height:18px;font-weight:700}
+@keyframes proto-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.rx-fab svg{transform-origin:50% 50%}
+.proto-stage .rx-fab.is-loading .rx-fab__img{animation:proto-spin 700ms ease-in-out 1 both !important;animation-duration:700ms !important}
+/* ===== 상세 시트: 아래로 끌면 지도가 보인다 ===== */
+.proto-detail .rx-dmap{position:absolute;inset:0;flex:none}
+.proto-detail .rx-dsheet{position:absolute;left:0;right:0;bottom:0;top:calc(118px + var(--sheet-y,0px));margin-top:0;overflow:hidden;transition:top 300ms ease-out}
+.proto-detail .rx-dsheet .rx-summary{flex-shrink:1;min-height:0;overflow:hidden}
+.proto-detail .rx-dsheet{padding-bottom:calc(var(--safe-bottom) + 63px)}
+.proto-detail .rx-dsheet .rx-bottom{position:absolute;left:0;right:0;bottom:0;z-index:1;height:calc(var(--safe-bottom) + 63px)}
+.rx-grab{flex-shrink:0;padding:var(--space-4) 0;cursor:grab;touch-action:none}
+.rx-dragzone{cursor:grab;touch-action:none;user-select:none}
+.rx-buslist{margin-top:var(--space-8);border-radius:var(--radius-12);box-shadow:inset 0 0 0 1px var(--stroke-default);padding:var(--space-2) var(--space-12)}
+.rx-busrow{display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;column-gap:var(--space-10);height:36px}
+.rx-busrow+.rx-busrow{border-top:1px solid var(--stroke-subtle)}
+.rx-busrow .nm-line{justify-self:start}
+.rx-busrow__arrive{font-size:14px;line-height:20px;font-weight:600;color:var(--fg-neutral);white-space:nowrap}
+.nm-buscmp__row.is-gone{pointer-events:none}
+.nm-buscmp__row.is-gone>*{opacity:.45}
+.nm-buscmp__row.is-gone .nm-line{text-decoration:line-through}
+.nm-buscmp__row.is-gone .nm-buscmp__eta b{color:var(--fg-neutral-subtle)}
+.rx-missnote{margin-top:var(--space-8);display:flex;align-items:center;gap:var(--space-4);font-size:13px;line-height:18px;color:var(--fg-neutral-muted)}
+.rx-missnote .nm-ico{width:14px;height:14px}
+.proto-hide{display:none !important}
+/* ===== round 3 ===== */
+.nm-legcard .nm-line,.nm-buscmp .nm-line,.nm-changed .nm-line,.rx-busrow .nm-line{position:relative;padding:0 19px 0 8px}
+.nm-legcard .nm-line::after,.nm-buscmp .nm-line::after,.nm-changed .nm-line::after,.rx-busrow .nm-line::after{content:"";position:absolute;right:5px;top:50%;width:6px;height:9.2px;margin-top:-4.6px;background:rgba(255,255,255,0.6);-webkit-mask:url(./assets/95745ad888610160fd29d34c40ec4613.png) center/contain no-repeat;mask:url(./assets/95745ad888610160fd29d34c40ec4613.png) center/contain no-repeat}
+.ic-chevr{-webkit-mask-image:url(./assets/95745ad888610160fd29d34c40ec4613.png);mask-image:url(./assets/95745ad888610160fd29d34c40ec4613.png);width:6px;height:9.2px}
+.ic-check{-webkit-mask-image:url(./assets/a1ec87849c6fae70ee988c0ee1e3d81b.png);mask-image:url(./assets/a1ec87849c6fae70ee988c0ee1e3d81b.png);width:13px;height:11px}
+.rx-linename{font-style:normal;color:var(--line-subway-2)}
+.rx-subrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);min-height:30px;font-size:16px;line-height:22px;color:var(--fg-neutral-muted)}
+.rx-subrow+.rx-subrow{margin-top:var(--space-2)}
+.rx-subrow .rx-pills{display:flex;gap:var(--space-4)}
+.rx-trains{margin-top:var(--space-12);border-radius:var(--radius-12);box-shadow:inset 0 0 0 1px var(--stroke-default);overflow:hidden}
+.rx-trains__note{padding:var(--space-12) 14px;font-size:14px;line-height:20px;color:var(--fg-accent);border-bottom:1px solid var(--stroke-subtle)}
+.rx-trains__list{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-8) var(--space-6)}
+.rx-train{display:flex;align-items:center;gap:var(--space-6);width:100%;height:36px;padding:0 var(--space-10);border:0;border-radius:var(--radius-8);background:none;font-size:16px;line-height:22px;color:var(--fg-neutral-subtle);text-align:left}
+.rx-train b{font-weight:700;color:var(--fg-neutral)}
+.rx-train em{font-style:normal;color:var(--fg-arrival)}
+.rx-train span{flex:1;min-width:0}
+.rx-train .ic-check{color:var(--gray-300)}
+.rx-trains.is-guiding .rx-train{cursor:pointer}
+.rx-train.is-selected{box-shadow:inset 0 0 0 1.5px var(--fg-accent);color:var(--fg-accent);font-weight:700}
+.rx-train.is-selected b{color:var(--fg-accent)}.rx-train.is-selected em{font-weight:700}.rx-train.is-selected .ic-check{color:var(--fg-accent)}
+.rx-trains__more{display:flex;align-items:center;justify-content:center;gap:var(--space-8);height:46px;border-top:1px solid var(--stroke-subtle);font-size:15px;line-height:20px;color:var(--fg-neutral-subtle)}
+.rx-trains__more .ic-chevr{color:var(--fg-neutral-subtle)}
+.rx-step__addr{font-size:15px;line-height:21px;color:var(--fg-neutral-subtle)}
+.rx-step__door{margin-top:var(--space-2);font-size:16px;line-height:22px;color:var(--fg-neutral-muted)}
+.rx-maplocate{position:absolute;right:10px;bottom:auto;top:calc(118px + var(--sheet-y, 0px) - 54px);opacity:0;visibility:hidden;transition:top 300ms ease-out,opacity 200ms ease-out,visibility 0s 200ms}
+.rx-maplocate.is-shown{opacity:1;visibility:visible;transition:top 300ms ease-out,opacity 200ms ease-out,visibility 0s}
+.rx-dsheet.is-collapsed .rx-summary,.rx-dsheet.is-collapsed .nm-scroll{visibility:hidden}
+.nm-island{display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;box-sizing:border-box;transition:width 350ms ease-out}
+.nm-island>*{opacity:0;transition:opacity 200ms ease-out}
+.nm-island.is-live{width:180px}.nm-island.is-live>*{opacity:1;transition:opacity 250ms ease-out 150ms}
+.rx-island__l{display:flex;align-items:center;color:#4c8dff}.rx-island__l .ic-walkmode{width:10.5px;height:17.7px}
+.rx-island__r{font-size:14px;line-height:18px;font-weight:600;color:var(--static-white);font-variant-numeric:tabular-nums}
+.proto-detail .rx-dmap{isolation:isolate}
+.rx-maptag{position:absolute;z-index:2;display:inline-flex;align-items:center;height:28px;padding:0 19px 0 9px;border-radius:7px;background:var(--lc);color:var(--static-white);font-size:15px;line-height:20px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.18);white-space:nowrap;transition:background-color 250ms ease-out}
+.rx-maptag::after{content:"";position:absolute;right:7px;top:50%;width:6px;height:9.2px;margin-top:-4.6px;background:rgba(255,255,255,0.75);-webkit-mask:url(./assets/95745ad888610160fd29d34c40ec4613.png) center/contain no-repeat;mask:url(./assets/95745ad888610160fd29d34c40ec4613.png) center/contain no-repeat}
+.rx-maptag::before{content:"";position:absolute;left:3px;bottom:-5px;width:10px;height:10px;background:inherit;transform:skewX(-28deg);border-radius:0 0 0 2px;z-index:-1}
+/* ===== 실제 네이버 지도 캡처에서 잘라낸 아이콘 (모양은 캡처 그대로, 색은 노선 토큰) ===== */
+.ic{display:inline-block;flex-shrink:0;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.ic-bus{-webkit-mask-image:url(./assets/76ef54fbfef2c5fae36a092c4757201a.png);mask-image:url(./assets/76ef54fbfef2c5fae36a092c4757201a.png);width:13px;height:14.5px}
+.ic-car{-webkit-mask-image:url(./assets/7d52821a835e7cc1bdd0690932df0bf4.png);mask-image:url(./assets/7d52821a835e7cc1bdd0690932df0bf4.png);width:21px;height:17px}
+.ic-walkmode{-webkit-mask-image:url(./assets/cc373b29f155ec6be5f530a4e8bb9349.png);mask-image:url(./assets/cc373b29f155ec6be5f530a4e8bb9349.png);width:13px;height:21px}
+.ic-bike{-webkit-mask-image:url(./assets/e48cac59619c616b3d4a4adf120c9be9.png);mask-image:url(./assets/e48cac59619c616b3d4a4adf120c9be9.png);width:23px;height:21px}
+.ic-subway{-webkit-mask-image:url(./assets/ff72b1eab51d166adb1ef5ef403c4deb.png);mask-image:url(./assets/ff72b1eab51d166adb1ef5ef403c4deb.png);width:13px;height:15px}
+.ic-walk{-webkit-mask-image:url(./assets/8454be701daf9e68d149f403591e7d46.png);mask-image:url(./assets/8454be701daf9e68d149f403591e7d46.png);width:6px;height:9px}
+.ic-pushpin{-webkit-mask-image:url(./assets/5150f5a4bb6064f91c54cd5683a92856.png);mask-image:url(./assets/5150f5a4bb6064f91c54cd5683a92856.png);width:15px;height:19px}
+.ic-menu{-webkit-mask-image:url(./assets/4e1d371cbd8c2fff65d9c7bd1befc040.png);mask-image:url(./assets/4e1d371cbd8c2fff65d9c7bd1befc040.png);width:21px;height:18px}
+.ic-close{-webkit-mask-image:url(./assets/af511847339eda1ec91c74feb5f08650.png);mask-image:url(./assets/af511847339eda1ec91c74feb5f08650.png);width:16px;height:16px}
+.ic-chev{-webkit-mask-image:url(./assets/612e9de45efc30cffe673877ef69c973.png);mask-image:url(./assets/612e9de45efc30cffe673877ef69c973.png);width:10px;height:6.3px}
+.rx-modepill .ic-bus{width:17px;height:19px}
+.rx-seg:has(> .rx-seg__ico){padding-left:18px;min-width:44px}
+.rx-seg__ico .ic-bus{width:11.5px;height:12.8px}.rx-seg__ico .ic-subway{width:11.5px;height:13.2px}.rx-seg__ico .ic-walk{width:8px;height:12.4px}
+.rx-leg__icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:var(--bg-layer-default)}
+.nm-altbadge .ic-bus{width:12px;height:13.4px}.rx-go .ic-bus{width:12px;height:13.4px}.rx-bbtn .ic-bus{width:15px;height:16.7px}
+.rx-ring .ic-bus{width:14px;height:15.6px}.rx-ring .ic-subway{width:14px;height:16.1px}.rx-ring .ic-walk{width:10px;height:15.5px}
+.rx-card__tools .ic-pushpin,.rx-summary__pin .ic-pushpin{color:var(--fg-disabled)}
+.rx-step__more .ic-chev{color:var(--fg-neutral)}
+.rx-pinimg{display:block;width:21px;height:28px}.rx-pinimg--end{width:23.4px;height:28px}
+.rx-hereimg{display:block;width:37px;height:37px;margin-top:-5px}
+.rx-step.is-here{background:var(--gray-50);box-shadow:-8px 0 0 var(--gray-50),18px 0 0 var(--gray-50)}
+.rx-mapbtn{width:42px;height:42px;border:0;padding:0;background:none;border-radius:var(--radius-full);box-shadow:var(--shadow-2);flex-shrink:0;cursor:pointer}
+.rx-mapbtn img{display:block;width:100%;height:100%}
+.rx-mapside{position:absolute;right:10px;top:calc(var(--safe-top) + 52px);display:flex;flex-direction:column;gap:8px}
+
+.rx-rpill .ic{color:var(--lc)}
+.rx-rpill--route{background:var(--bg-accent-solid);color:var(--static-white)}.rx-rpill--route .ic{color:inherit}.rx-rpill--route i:not(.ic){background:var(--static-white);opacity:.6}
+.rx-rpill--guide{display:none;background:var(--bg-accent-solid);color:var(--static-white);padding:0 18px}
+.is-guiding .rx-rpill--guide{display:inline-flex}
+.is-guiding .rx-rpill--route{background:var(--bg-layer-floating);color:var(--fg-neutral)}.is-guiding .rx-rpill--route .ic{color:var(--lc)}.is-guiding .rx-rpill--route i:not(.ic){background:var(--stroke-default);opacity:1}
+.rx-guidechip{display:inline-flex;align-items:center;height:24px;padding:0 10px;margin:var(--space-2) 0 var(--space-4);border-radius:var(--radius-full);box-shadow:inset 0 0 0 1.5px var(--fg-accent);color:var(--fg-accent);font-size:14px;line-height:20px;font-weight:700}
+.rx-bottom--guide{gap:var(--space-16)}
+.rx-gbar{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-4)}
+.rx-gbar__title{display:flex;align-items:center;gap:var(--space-8);font-size:16px;line-height:22px;color:var(--fg-accent)}.rx-gbar__title b{font-size:18px;font-weight:700}.rx-gbar__title i{width:1px;height:12px;background:var(--stroke-default)}
+.rx-gprog{display:flex;align-items:center;height:26px}
+.rx-gprog__play{position:relative;z-index:1;width:26px;height:26px;flex-shrink:0}
+.rx-gprog__bar{height:6px;background:var(--gray-200)}
+.rx-gprog__bar--line{background:var(--lc);border-radius:0 var(--radius-full) var(--radius-full) 0}
+.rx-gprog__dot{position:relative;z-index:1;flex-shrink:0;width:18px;height:18px;border-radius:var(--radius-full);background:var(--lc);color:var(--static-white);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--bg-layer-default)}
+.rx-gprog__dot .ic-bus{width:10.5px;height:11.7px}.rx-gprog__dot .ic-subway{width:10.5px;height:12px}
+.rx-menubtn{flex-shrink:0;width:44px;height:44px;border:0;padding:0;background:none;color:var(--fg-neutral);display:flex;align-items:center;justify-content:center}
+.proto-detail .rx-dsheet .rx-bottom--guide{padding-top:var(--space-10)}
+/* 안내 시작 알림(iOS 배너): 실제 앱 캡처의 위치와 문구 */
+.rx-banner{position:absolute;left:8px;right:8px;top:54px;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:24px;background:rgba(246,246,248,0.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,0.14),inset 0 0 0 0.5px rgba(0,0,0,0.06)}
+.rx-banner img{width:38px;height:38px;border-radius:9px;flex-shrink:0}
+.rx-banner__text{flex:1;min-width:0;display:flex;flex-direction:column;font-size:16px;line-height:21px;color:#1c1c1e}
+.rx-banner__text b{font-weight:600}
+.rx-banner__when{align-self:flex-start;margin-top:1px;font-size:14px;line-height:20px;color:#8a8a8e}
+.proto-banner{opacity:0;visibility:hidden;transform:translateY(-140%);transition:transform 350ms ease-out,opacity 250ms ease-out,visibility 0s 350ms}
+.proto-banner.is-open{opacity:1;visibility:visible;transform:none;transition:transform 350ms ease-out,opacity 200ms ease-out,visibility 0s}
+.rx-fab__img{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 50%}
+/* ===== 프로토타입 동작(proto-*) ===== */
+.proto-list{transition:transform 300ms ease-out,visibility 0s}
+.proto-list.is-under{transform:translateX(-30%);visibility:hidden;transition:transform 300ms ease-out,visibility 0s 300ms}
+.proto-detail{transform:translateX(100%);visibility:hidden;transition:transform 300ms ease-out,visibility 0s 300ms}
+.proto-detail.is-in{transform:none;visibility:visible;transition:transform 300ms ease-out,visibility 0s}
+.proto-fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows 250ms ease-out,opacity 250ms ease-out,visibility 0s 250ms}
+.proto-fold.is-open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows 250ms ease-out,opacity 250ms ease-out,visibility 0s}
+.proto-fold>div{min-height:0;overflow:hidden}
+.proto-swap,.proto-swap .rx-seg__ico,.proto-swap .nm-tl-rail::before,.proto-swap .nm-tl-node,.proto-swap .nm-tl-side .nm-ico{transition:background-color 250ms ease-out,color 250ms ease-out,box-shadow 250ms ease-out}
+@keyframes proto-tick-a{from{opacity:0;transform:translateY(var(--space-6))}to{opacity:1;transform:none}}
+@keyframes proto-tick-b{from{opacity:0;transform:translateY(var(--space-6))}to{opacity:1;transform:none}}
+.proto-num{display:inline-block}
+.proto-tick-a{animation:proto-tick-a 250ms ease-out}
+.proto-tick-b{animation:proto-tick-b 250ms ease-out}
+.proto-delta{margin-left:0;vertical-align:0;align-self:center;opacity:0;visibility:hidden;transform:scale(.97);transition:opacity 250ms ease-out,transform 250ms ease-out,visibility 0s 250ms}
+.proto-delta.is-open{opacity:1;visibility:visible;transform:none;transition:opacity 250ms ease-out,transform 250ms ease-out,visibility 0s}
+.proto-snack{opacity:0;visibility:hidden;transform:translateY(var(--space-12));transition:opacity 250ms ease-out,transform 250ms ease-out,visibility 0s 250ms}
+.proto-snack.is-open{opacity:1;visibility:visible;transform:none;transition:opacity 250ms ease-out,transform 250ms ease-out,visibility 0s}
+.proto-sheetwrap{opacity:0;visibility:hidden;transition:opacity 250ms ease-out,visibility 0s 250ms}
+.proto-sheetwrap.is-open{opacity:1;visibility:visible;transition:opacity 250ms ease-out,visibility 0s}
+.proto-sheetwrap .nm-sheet{position:relative;transform:translateY(100%);transition:transform 250ms ease-out}
+.proto-sheetwrap.is-open .nm-sheet{transform:none}
+.nm-option:active,.nm-legcard:active,.nm-changed:active{background:var(--bg-neutral-weak)}
+.proto-instant *,.proto-instant *::before{transition:none !important;animation:none !important}
+@media (prefers-reduced-motion:reduce){.proto-stage *,.proto-stage *::before{transition-duration:0s !important;animation-duration:0s !important}}
+
+/* ===== round 4 (기말 A/B 테스트용) ===== */
+.nm-busgroup{box-shadow:inset 0 0 0 1px var(--stroke-default);font-weight:600;color:var(--fg-neutral-muted)}
+.nm-busgroup__dots{display:none}
+.rx-busrow{cursor:pointer;border-radius:var(--radius-6)}
+.rx-busrow:active{background:var(--bg-neutral-weak)}
+.xf-head,.xf-opt{display:grid;grid-template-columns:minmax(0,1fr) 52px 62px 70px 46px 22px;align-items:center;column-gap:var(--space-6)}
+.xf-head{padding:var(--space-4) var(--gutter) var(--space-6);font-size:12px;line-height:16px;color:var(--fg-neutral-subtle);border-bottom:1px solid var(--stroke-subtle)}
+.xf-opt{width:100%;min-height:56px;padding:var(--space-8) var(--gutter);border:0;background:none;text-align:left;font-size:14px;line-height:20px;color:var(--fg-neutral-muted)}
+.xf-opt+.xf-opt{border-top:1px solid var(--stroke-subtle)}
+.xf-opt.is-selected{background:var(--blue-50, #f0f6ff)}
+.xf-name{display:flex;align-items:center;gap:var(--space-6);font-size:16px;line-height:22px;font-weight:600;color:var(--fg-neutral);white-space:nowrap}
+.xf-arrive{font-weight:700;color:var(--fg-neutral);white-space:nowrap}
+.xf-opt .nm-tag{justify-self:start;height:22px;padding:0 var(--space-6)}
+.xf-tag--ok{background:var(--green-100);color:var(--green-700)}
+.xf-tag--none{background:none;color:var(--fg-neutral-subtle);padding:0}
+.asis-arr{display:flex;flex-direction:column;gap:var(--space-4);margin-top:var(--space-2)}
+.asis-arr__row{display:flex;align-items:center;gap:var(--space-6);font-size:14px;line-height:20px;color:var(--fg-neutral-subtle)}
+.asis-arr__row b{color:var(--fg-arrival);font-weight:600}
+.asis-legcard{border-radius:var(--radius-12);box-shadow:inset 0 0 0 1px var(--stroke-default);overflow:hidden}
+.asis-legcard__rows{padding:var(--space-10) var(--space-12);display:flex;flex-direction:column;gap:var(--space-8)}
+.asis-legcard__row{display:flex;align-items:center;gap:var(--space-8);font-size:15px;line-height:20px;color:var(--fg-neutral-subtle)}
+.asis-legcard__row b{color:var(--fg-arrival);font-weight:600}
+.asis-legcard__more{display:flex;align-items:center;justify-content:center;gap:var(--space-6);width:100%;height:44px;border:0;border-top:1px solid var(--stroke-subtle);background:none;font-size:14px;line-height:20px;color:var(--fg-neutral-subtle)}
+.asis-walkmore{margin-top:var(--space-8);border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:var(--space-4);font-size:14px;line-height:20px;color:var(--fg-neutral-subtle)}
+.asis-walkdetail{margin-top:var(--space-8);padding:var(--space-10) var(--space-12);border-radius:var(--radius-8);background:var(--bg-neutral-weak);font-size:14px;line-height:21px;color:var(--fg-neutral-muted)}
+.asis-arrsheet .nm-sheet__header{padding-bottom:var(--space-8)}
+.asis-arrrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;column-gap:var(--space-10);padding:var(--space-10) var(--gutter);font-size:14px;line-height:20px;color:var(--fg-neutral-subtle)}
+.asis-arrrow+.asis-arrrow{border-top:1px solid var(--stroke-subtle)}
+.asis-arrrow b{color:var(--fg-arrival);font-weight:600}
+</style>
+</helmet>
+<div class="nm-root proto-stage {{instantCls}}" style="position: relative; width: 100%; height: 100vh; overflow: hidden; background: var(--bg-layer-basement)">
+<div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--proto-scale, 1))">
+<div class="nm-device"><div class="nm-device__screen"><div class="nm-island {{islandCls}}"><span class="rx-island__l"><i class="ic ic-walkmode"></i></span><span class="rx-island__r">{{islandTime}}</span></div><div class="nm-statusbar" style="position: absolute; left: 0; right: 0; top: 0"><span>{{clock}}</span><span class="rx-sys"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1"></rect><rect x="10" y="3" width="3" height="9" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg><svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.6a10 10 0 0 1 14 0"></path><path d="M4.3 7.5a6 6 0 0 1 8.4 0"></path><circle cx="8.5" cy="10.4" r="1" fill="currentColor" stroke="none"></circle></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="currentColor" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity="0.4"></rect><rect x="2" y="2" width="20" height="9" rx="2.5"></rect><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.700-1.500-2z" opacity="0.45"></path></svg></span></div>
+
+<div style="position: absolute; inset: 0; overflow: hidden">
+
+<div class="nm-screen proto-list {{listCls}}" style="position: absolute; inset: 0; padding-top: var(--safe-top)">
+<div class="rx-top">
+<div class="rx-field"><span class="rx-field__place"><i class="rx-dot"></i>서강대학교 정문</span><span class="nm-ico rx-field__arrow" data-icon="arrow-right"></span><span class="rx-field__place"><i class="rx-dot rx-dot--end"></i>강남역 2호선</span><span class="rx-field__spacer"></span><button class="nm-iconbtn proto-dead" aria-label="검색 지우기"><i class="ic ic-close"></i></button></div>
+<div class="rx-modes"><button class="rx-modepill" aria-pressed="true"><i class="ic ic-bus"></i>47분</button><button class="rx-modebtn proto-dead" aria-label="자동차"><i class="ic ic-car"></i></button><button class="rx-modebtn proto-dead" aria-label="도보"><i class="ic ic-walkmode"></i></button><button class="rx-modebtn proto-dead" aria-label="자전거"><i class="ic ic-bike"></i></button></div>
+<div class="rx-tabs"><button class="rx-tab is-selected">전체</button><button class="rx-tab proto-dead">지하철<b>2</b></button><button class="rx-tab proto-dead">버스+지하철<b>1</b></button></div>
+<div class="rx-sort"><button class="rx-sort__when proto-dead"><span>오늘 <b>13:29</b></span>출발<i class="ic ic-chev"></i></button><button class="proto-dead">최적 경로순, 계단 포함<i class="ic ic-chev"></i></button></div>
+</div>
+<div class="nm-scroll rx-list">
+
+<div class="rx-card" role="button" tabindex="0" data-k="card-main" onClick="{{openDetail}}" onKeyDown="{{openDetailKey}}">
+<div class="rx-card__top"><span class="rx-card__label">최적</span><span class="rx-card__tools"><button class="rx-pill proto-dead" onClick="{{stop}}">의견 남기기</button><i class="ic ic-pushpin"></i></span></div>
+<div class="rx-time"><b class="rx-time__num">47<small>분</small></b><img class="rx-pass" src="./assets/5787b09dbe208819bb8131ae587a1197.png" alt="기후동행"></div>
+<div class="rx-meta">13:29 - 14:16<i></i>1,750원</div>
+<div class="rx-bar" aria-label="도보 2분, 버스 3분, 도보 4분, 지하철 34분"><span class="rx-seg" style="flex: 5"><span class="rx-seg__ico"><i class="ic ic-walk"></i></span>2분</span><span class="rx-seg rx-seg--line nm-lc--bus-trunk" style="flex: 5"><span class="rx-seg__ico"><i class="ic ic-bus"></i></span>3분</span><span class="rx-seg" style="flex: 4">4분</span><span class="rx-seg rx-seg--line nm-lc--subway-2" style="flex: 22"><span class="rx-seg__ico"><i class="ic ic-subway"></i></span>34분</span></div>
+<div class="rx-legs">
+<div class="rx-leg"><span class="rx-leg__kind nm-lc--bus-trunk"><span class="rx-leg__icon"><i class="ic ic-bus"></i></span>간선</span><div class="rx-leg__body"><div class="rx-leg__stop">서강대정문.신수동</div><div class="rx-leg__sub"><button class="nm-busgroup" data-k="plus4" aria-label="753번 외 버스 4대 더 보기" onClick="{{toggleBusList}}"><span class="nm-line nm-line--bus-trunk">753</span><span class="nm-busgroup__dots" aria-hidden="true"><i class="nm-lc--bus-express"></i><i class="nm-lc--bus-branch"></i><i class="nm-lc--bus-village"></i><i class="nm-lc--bus-general"></i></span>+4대<span class="nm-ico" data-icon="chevron-right"></span></button><span>가장 먼저 오는 버스 <b>2분</b></span></div><div class="proto-fold {{busListCls}}"><div><div class="rx-buslist"><div class="rx-busrow" role="button" tabindex="0" onClick="{{listPickM6724}}"><span class="nm-line nm-line--bus-express">M6724</span><span class="nm-arrival"><b>2분</b></span><span class="rx-busrow__arrive">14:14 도착</span></div><div class="rx-busrow" role="button" tabindex="0" onClick="{{listPick753}}"><span class="nm-line nm-line--bus-trunk">753</span><span class="nm-arrival"><b>4분</b></span><span class="rx-busrow__arrive">14:16 도착</span></div><div class="rx-busrow" role="button" tabindex="0" onClick="{{listPick7016}}"><span class="nm-line nm-line--bus-branch">7016</span><span class="nm-arrival"><b>5분</b></span><span class="rx-busrow__arrive">14:17 도착</span></div><div class="rx-busrow" role="button" tabindex="0" onClick="{{listPickMapo10}}"><span class="nm-line nm-line--bus-village">마포08</span><span class="nm-arrival"><b>7분</b></span><span class="rx-busrow__arrive">14:21 도착</span></div><div class="rx-busrow" role="button" tabindex="0" onClick="{{listPick7611}}"><span class="nm-line nm-line--bus-general">7611</span><span class="nm-arrival"><b>9분</b></span><span class="rx-busrow__arrive">14:22 도착</span></div></div></div></div></div></div>
+<div class="rx-leg"><span class="rx-leg__kind nm-lc--subway-2"><span class="rx-leg__icon"><i class="ic ic-subway"></i></span>2호선</span><div class="rx-leg__body"><div class="rx-leg__stop">신촌역</div><div class="rx-leg__sub"><b>13:42</b>내선순환행<i></i>아현역 방면</div></div><span class="rx-leg__pills"><button class="rx-pill proto-dead" onClick="{{stop}}">실시간</button><button class="rx-pill proto-dead" onClick="{{stop}}">시간표</button></span></div>
+<div class="rx-leg"><span class="rx-leg__kind"><span class="rx-leg__ring"><i></i></span>하차</span><div class="rx-leg__body"><div class="rx-leg__stop">강남역</div></div></div>
+</div>
+<button class="rx-go" onClick="{{startNavFromList}}"><i class="ic ic-bus"></i>바로 안내시작</button>
+</div>
+
+<div class="rx-card" role="button" tabindex="0" data-k="card-other">
+<div class="rx-card__top"><span class="rx-card__label">최소 환승</span><span class="rx-card__tools"><i class="ic ic-pushpin"></i></span></div>
+<div class="rx-time"><b class="rx-time__num">50<small>분</small></b><img class="rx-pass" src="./assets/5787b09dbe208819bb8131ae587a1197.png" alt="기후동행"></div>
+<div class="rx-meta">13:29 - 14:19<i></i>1,750원</div>
+<div class="rx-bar" aria-label="도보 15분, 지하철 34분"><span class="rx-seg" style="flex: 12"><span class="rx-seg__ico"><i class="ic ic-walk"></i></span>15분</span><span class="rx-seg rx-seg--line nm-lc--subway-2" style="flex: 22"><span class="rx-seg__ico"><i class="ic ic-subway"></i></span>34분</span></div>
+<div class="rx-legs">
+<div class="rx-leg"><span class="rx-leg__kind nm-lc--subway-2"><span class="rx-leg__icon"><i class="ic ic-subway"></i></span>2호선</span><div class="rx-leg__body"><div class="rx-leg__stop">신촌역</div><div class="rx-leg__sub"><b>13:45</b>내선순환행<i></i>아현역 방면</div><div class="rx-leg__sub"><button class="nm-altbadge"><i class="ic ic-bus"></i>버스로 대체 가능<small>같은 1,750원</small></button></div></div></div>
+<div class="rx-leg"><span class="rx-leg__kind"><span class="rx-leg__ring"><i></i></span>하차</span><div class="rx-leg__body"><div class="rx-leg__stop">강남역</div></div></div>
+</div>
+<button class="rx-go"><i class="ic ic-bus"></i>바로 안내시작</button>
+</div>
+
+<div class="rx-card" role="button" tabindex="0" data-k="card-other">
+<div class="rx-card__top"><span class="rx-card__tools"><i class="ic ic-pushpin"></i></span></div>
+<div class="rx-time"><b class="rx-time__num">58<small>분</small></b><img class="rx-pass" src="./assets/5787b09dbe208819bb8131ae587a1197.png" alt="기후동행"></div>
+<div class="rx-meta">13:29 - 14:27<i></i>1,750원</div>
+<div class="rx-bar" aria-label="도보 6분, 지하철 21분, 도보 3분, 지하철 24분"><span class="rx-seg" style="flex: 6"><span class="rx-seg__ico"><i class="ic ic-walk"></i></span>6분</span><span class="rx-seg rx-seg--line nm-lc--subway-2" style="flex: 14"><span class="rx-seg__ico"><i class="ic ic-subway"></i></span>21분</span><span class="rx-seg" style="flex: 4">3분</span><span class="rx-seg rx-seg--line nm-lc--subway-2" style="flex: 16"><span class="rx-seg__ico"><i class="ic ic-subway"></i></span>24분</span></div>
+<div class="rx-legs">
+<div class="rx-leg"><span class="rx-leg__kind nm-lc--subway-2"><span class="rx-leg__icon"><i class="ic ic-subway"></i></span>2호선</span><div class="rx-leg__body"><div class="rx-leg__stop">이대역</div><div class="rx-leg__sub">외선순환행</div></div></div>
+<div class="rx-leg"><span class="rx-leg__kind"><span class="rx-leg__ring"><i></i></span>하차</span><div class="rx-leg__body"><div class="rx-leg__stop">강남역</div></div></div>
+</div>
+<button class="rx-go"><i class="ic ic-bus"></i>바로 안내시작</button>
+</div>
+
+</div>
+</div>
+
+<div class="nm-screen proto-detail {{detailCls}}" style="position: absolute; inset: 0">
+<div class="nm-map rx-dmap"><svg viewBox="0 30 402 874" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path class="m-park" d="M20 372 Q62 352 96 384 Q112 420 84 446 Q44 456 22 430 Z"></path><rect class="m-park" x="-20" y="170" width="58" height="56" rx="16"></rect><rect class="m-park" x="318" y="408" width="104" height="72" rx="18"></rect>
+<path class="m-block" d="M-10 462 H118 Q140 470 132 500 L112 552 H-10 Z"></path>
+<g class="m-block"><rect x="52" y="140" width="64" height="44" rx="6"></rect><rect x="128" y="132" width="70" height="48" rx="6"></rect><rect x="240" y="128" width="66" height="50" rx="6"></rect><rect x="318" y="150" width="74" height="56" rx="6"></rect><rect x="40" y="284" width="72" height="56" rx="6"></rect><rect x="124" y="278" width="72" height="62" rx="6"></rect><rect x="236" y="268" width="70" height="70" rx="6"></rect><rect x="318" y="262" width="74" height="60" rx="6"></rect><rect x="236" y="352" width="70" height="60" rx="6"></rect><rect x="150" y="590" width="80" height="56" rx="6"></rect><rect x="246" y="590" width="80" height="56" rx="6"></rect><rect x="180" y="470" width="70" height="50" rx="6"></rect><rect x="262" y="500" width="76" height="52" rx="6"></rect></g>
+<path class="m-road" stroke-width="14" d="M-10 272 L186 250 L222 243 L412 226"></path>
+<path class="m-road" stroke-width="12" d="M-10 566 L129 570 L270 572 L412 560"></path>
+<path class="m-road" stroke-width="10" d="M129 570 L150 522 L205 442 L215 388 L214 300 L213 262 L222 243"></path>
+<path class="m-road" stroke-width="7" d="M215 388 H320 V560 M118 262 V140 M-10 120 H412 M228 243 V110 M110 462 L150 522 M129 570 L122 700 M214 330 H120 V262"></path>
+<path d="M-10 106 L412 94" fill="none" stroke="var(--line-bus-general)" stroke-width="3" opacity="0.5"></path>
+<path d="M-60 608 L75 668 L170 712 L460 846" fill="none" stroke="var(--crowd-mid)" stroke-width="5" stroke-linecap="round" opacity="0.7"></path>
+<path class="m-route m-route--casing" style="stroke-width: 14px" d="M129 570 L150 522 L205 442 L215 388 L214 300 L213 288 M222 243 L412 226"></path><path class="m-route m-route--subway-2" style="stroke-width: 10px" d="M222 243 L412 226"></path><path class="m-route nm-lc--{{type}}" style="stroke: var(--lc); stroke-width: 10px; transition: stroke 250ms ease-out" d="M129 570 L150 522 L205 442 L215 388 L214 300 L213 288"></path><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(134.6 557.2) rotate(-66.4)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(143.0 537.9) rotate(-66.4)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(152.0 519.0) rotate(-55.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(163.9 501.7) rotate(-55.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(175.8 484.4) rotate(-55.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(187.7 467.1) rotate(-55.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(199.6 449.8) rotate(-55.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(207.1 430.7) rotate(-79.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(210.9 410.0) rotate(-79.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(214.7 389.4) rotate(-79.5)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(214.8 368.4) rotate(-90.7)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(214.5 347.4) rotate(-90.7)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(214.3 326.4) rotate(-90.7)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(214.1 305.4) rotate(-90.7)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(241.9 241.2) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(262.8 239.3) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(283.8 237.5) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(304.7 235.6) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(325.6 233.7) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(346.5 231.9) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(367.4 230.0) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(388.3 228.1) rotate(-5.1)"></path><path d="M-2.4 -3.2 L1.6 0 L-2.4 3.2" transform="translate(409.3 226.2) rotate(-5.1)"></path></g><path fill="none" stroke="#2457e6" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 10.5" d="M103 492 Q84 506 96 522 Q112 532 137 526 Q140 546 129 570"></path><path fill="none" stroke="#2457e6" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 10.5" d="M213 288 L222 243"></path><circle cx="215" cy="388" r="5" fill="#ffffff" stroke="var(--lc)" stroke-width="2.5" class="nm-lc--{{type}}"></circle><circle cx="74" cy="474" r="24" fill="var(--bg-accent-halo)"></circle><circle cx="74" cy="474" r="8" fill="var(--bg-accent-solid)" stroke="var(--static-white)" stroke-width="3"></circle><g class="nm-lc--{{type}}"><circle cx="129" cy="570" r="15" fill="var(--lc)" stroke="#ffffff" stroke-width="2.5" style="transition: fill 250ms ease-out"></circle></g><image href="./assets/76ef54fbfef2c5fae36a092c4757201a.png" x="122" y="562.2" width="14" height="15.6"></image><image href="./assets/734660796a8c29d4689495e8b000ee69.png" x="198" y="273" width="30" height="30"></image><image href="./assets/511d4ae34ad019f444b1a9bdc569cac3.png" x="207" y="228" width="30" height="30"></image><image href="./assets/a5c6e3b375e751612a14acb41f2b5a18.png" x="89.5" y="456" width="27" height="36"></image>
+<text class="m-label" x="66" y="596">서강대정문.신수동</text><text class="m-label" x="232" y="240">신촌역</text><text class="m-label" x="224" y="306">신촌역 5번출구</text><text class="m-label" x="224" y="392">대흥교회</text><text class="m-label" x="46" y="130">이대역</text><text class="m-label" x="36" y="408">노고산</text><text class="m-label" x="18" y="484">서강대학교</text><text class="m-label" x="52" y="690">대흥역</text><text class="m-label" x="330" y="446">숭문고등학교</text>
+</svg>
+<span class="rx-maptag nm-lc--{{type}}" style="left: 140px; top: 492px">{{busName}}</span><span class="rx-maptag nm-lc--subway-2" style="left: 146px; top: 166px">2호선</span><div class="rx-dnav"><button class="rx-mapbtn" aria-label="뒤로" onClick="{{goBack}}"><img src="./assets/48f3ecf1e4db335d9ad959a8e030bd76.png" alt=""></button><div class="rx-rpills {{pillsCls}}"><span class="rx-rpill rx-rpill--best">최적<i></i><span>47분</span></span><span class="rx-rpill rx-rpill--guide">안내중</span><span class="rx-rpill rx-rpill--route nm-lc--{{type}}"><i class="ic ic-bus"></i>{{busName}}번 + 환승 1회<i></i><span>{{total}}분</span></span><span class="rx-rpill nm-lc--subway-2"><i class="ic ic-subway"></i>2호선<i></i><span>50분</span></span></div></div><div class="rx-mapside"><button class="rx-mapbtn proto-dead" aria-label="지도 유형"><img src="./assets/ea16f3f7b341f42f5f3c98fe5a31ec99.png" alt=""></button><button class="rx-mapbtn proto-dead" aria-label="저장"><img src="./assets/11d631a5142346ec19b3a183f473f398.png" alt=""></button><button class="rx-mapbtn proto-dead" aria-label="장소 표시"><img src="./assets/cbf2d55e218df906e0fe3ad759120e9b.png" alt=""></button></div><button class="rx-mapbtn rx-maplocate" aria-label="내 위치"><img src="./assets/aeccba1b0b6cff2c9d69701ad696a9e8.png" alt=""></button>
+</div>
+<div class="rx-dsheet">
+<div class="rx-grab" onPointerDown="{{sheetDown}}" onPointerMove="{{sheetMove}}" onPointerUp="{{sheetUp}}" onPointerCancel="{{sheetUp}}"><div class="nm-sheet__handle"></div></div>
+<div class="rx-summary rx-dragzone" onPointerDown="{{sheetDown}}" onPointerMove="{{sheetMove}}" onPointerUp="{{sheetUp}}" onPointerCancel="{{sheetUp}}">
+<span class="rx-guidechip {{guideCls}}">안내중</span>
+<div class="rx-time"><b class="rx-time__num"><span class="proto-num proto-tick-{{tick}}">{{total}}</span><small>분</small></b><span class="nm-delta proto-delta {{deltaCls}}"><span class="nm-ico" data-icon="zap"></span>{{deltaText}}</span><span class="rx-summary__pin"><i class="ic ic-pushpin"></i></span></div>
+<div class="rx-meta"><span>13:29 - <span class="proto-num proto-tick-{{tick}}">{{arrive}}</span></span><i></i>{{fare}}</div>
+<div class="rx-bar rx-bar--labeled" aria-label="도보 2분, 버스 3분, 도보 4분, 지하철 34분"><span class="rx-seg" style="flex: 5"><span class="rx-seg__ico"><i class="ic ic-walk"></i></span>2분</span><span class="rx-seg rx-seg--line nm-lc--{{type}} proto-swap" style="flex: 5"><span class="rx-seg__ico"><i class="ic ic-bus"></i></span>{{rideMin}}분<span class="rx-seg__label">{{busName}}</span></span><span class="rx-seg" style="flex: 4">{{xferWalkMin}}분</span><span class="rx-seg rx-seg--line nm-lc--subway-2" style="flex: 22"><span class="rx-seg__ico"><i class="ic ic-subway"></i></span>34분<span class="rx-seg__label">2호선</span></span></div>
+</div>
+<div class="nm-scroll">
+<div class="rx-asof"><span class="proto-num proto-tick-{{rtick}}">{{asof}}</span> 기준</div>
+<div class="rx-tl">
+
+<div class="rx-step nm-lc--walk rx-step--walk {{hereCls}}"><div class="rx-step__rail"><img class="rx-pinimg {{noGuideCls}}" src="./assets/8ef9d303e93292a3726ae7c4b29ac976.png" alt="출발"><span class="rx-chip {{noGuideCls}}">13:29</span><img class="rx-hereimg {{guideCls}}" src="./assets/dc4d6e47502570ba91686e421ea9faa0.png" alt="현재 위치"></div><div class="rx-step__body"><div class="rx-step__title"><span>서강대학교 정문</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-step__walk">도보 182m · <b>2분</b><span class="nm-tag"><span class="nm-ico" data-icon="slope"></span>완만한 내리막</span><span class="nm-tag"><span class="nm-ico" data-icon="stairs"></span>계단 없음</span></div></div></div>
+
+<div class="rx-step nm-lc--{{type}} proto-swap"><div class="rx-step__rail"><span class="rx-ring"><i class="ic ic-bus"></i></span></div><div class="rx-step__body"><div class="rx-step__title"><span>서강대정문.신수동 승차</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-step__sub">14211</div>
+<div style="margin-top: var(--space-12)">
+<div class="proto-fold {{legCls}}"><div><button class="nm-legcard" onClick="{{expand}}"><span class="nm-legcard__body"><span class="nm-legcard__row"><span class="nm-line nm-line--bus-trunk">753</span><span class="nm-arrival"><b class="proto-num proto-tick-{{rtick}}">{{e753}}</b>3정류장 전<span class="nm-crowd nm-crowd--low">여유</span></span></span></span><span class="nm-busgroup nm-busgroup--more"><span class="nm-busgroup__dots" aria-hidden="true"><i class="nm-lc--bus-express"></i><i class="nm-lc--bus-branch"></i><i class="nm-lc--bus-village"></i><i class="nm-lc--bus-general"></i></span>+4대<span class="nm-ico" data-icon="chevron-right"></span></span></button></div></div>
+<div class="proto-fold {{cmpCls}}"><div><div class="nm-buscmp"><div class="nm-buscmp__head"><span>버스 5대</span><span>도착까지</span><span>강남역 도착</span><span></span></div><button class="nm-buscmp__row {{goneCls}} {{cM}}" aria-pressed="false" onClick="{{pickM6724}}"><span class="nm-line nm-line--bus-express">M6724</span><span class="nm-buscmp__eta"><b class="proto-num proto-tick-{{rtick}}">{{eM}}</b>1정류장 전<span class="nm-crowd nm-crowd--low">여유</span></span><span class="nm-buscmp__arrive">14:14<em>{{mTag}}</em><em class="is-now">{{tM}}</em></span><span class="nm-buscmp__pick"><span class="nm-ico" data-icon="check"></span></span></button><button class="nm-buscmp__row {{c753}}" onClick="{{pick753}}"><span class="nm-line nm-line--bus-trunk">753</span><span class="nm-buscmp__eta"><b class="proto-num proto-tick-{{rtick}}">{{e753}}</b>3정류장 전<span class="nm-crowd nm-crowd--low">여유</span></span><span class="nm-buscmp__arrive">14:16<em class="is-now">{{t753}}</em></span><span class="nm-buscmp__pick"><span class="nm-ico" data-icon="check"></span></span></button><button class="nm-buscmp__row {{c7016}}" onClick="{{pick7016}}"><span class="nm-line nm-line--bus-branch">7016</span><span class="nm-buscmp__eta"><b class="proto-num proto-tick-{{rtick}}">{{e7016}}</b>3정류장 전<span class="nm-crowd nm-crowd--mid">보통</span></span><span class="nm-buscmp__arrive">14:17<em class="is-now">{{t7016}}</em></span><span class="nm-buscmp__pick"><span class="nm-ico" data-icon="check"></span></span></button><button class="nm-buscmp__row {{cMapo10}}" onClick="{{pickMapo10}}"><span class="nm-line nm-line--bus-village">마포08</span><span class="nm-buscmp__eta"><b class="proto-num proto-tick-{{rtick}}">{{eMapo}}</b>5정류장 전<span class="nm-crowd nm-crowd--low">여유</span></span><span class="nm-buscmp__arrive">14:21<em class="is-now">{{tMapo10}}</em></span><span class="nm-buscmp__pick"><span class="nm-ico" data-icon="check"></span></span></button><button class="nm-buscmp__row {{c7611}}" onClick="{{pick7611}}"><span class="nm-line nm-line--bus-general">7611</span><span class="nm-buscmp__eta"><b class="proto-num proto-tick-{{rtick}}">{{e7611}}</b>6정류장 전<span class="nm-crowd nm-crowd--high">혼잡</span></span><span class="nm-buscmp__arrive">14:22<em class="is-now">{{t7611}}</em></span><span class="nm-buscmp__pick"><span class="nm-ico" data-icon="check"></span></span></button><div class="nm-buscmp__foot"><span><span class="nm-ico" data-icon="info"></span>버스를 누르면 이 구간만 바뀌어요</span><span><span class="nm-ico" data-icon="refresh"></span><span class="proto-num proto-tick-{{rtick}}">{{asof}}</span> 기준</span></div></div></div></div>
+<div class="proto-fold {{missCls}}"><div><div class="rx-missnote"><span class="nm-ico" data-icon="info"></span>M6724을 놓쳐서 753으로 바꿨어요</div></div></div>
+<div class="proto-fold {{chgCls}}"><div><div class="nm-changed" role="button" tabindex="0" style="cursor: pointer" onClick="{{expand}}"><div class="nm-changed__row"><span class="nm-line nm-line--{{altType}}">{{altName}}</span><span class="nm-arrival"><b class="proto-num proto-tick-{{rtick}}">{{altEta}}</b>{{altStops}}정류장 전<span class="nm-crowd nm-crowd--{{altCrowd}}">{{altCrowdWord}}</span></span></div><div class="nm-changed__note"><span></span><span>다른 버스 보기<i class="ic ic-chev"></i></span></div></div></div></div>
+</div>
+<button class="rx-step__more proto-dead">{{rideStops}}개 정류장 이동 · <b>{{rideMin}}분</b><i class="ic ic-chev"></i></button></div></div>
+
+<div class="rx-step nm-lc--walk rx-step--walk"><div class="rx-step__rail"><span class="rx-ring rx-ring--walk"><i class="ic ic-walk"></i></span></div><div class="rx-step__body"><div class="rx-step__title"><span>{{xferExit}} 하차</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-step__walk">도보 {{xferDist}} · <b>{{xferWalkMin}}분</b><span class="nm-tag {{xferStairCls}}"><span class="nm-ico" data-icon="stairs"></span>{{xferStair}}</span></div></div></div>
+
+<div class="rx-step nm-lc--subway-2"><div class="rx-step__rail"><span class="rx-ring"><i class="ic ic-subway"></i></span></div><div class="rx-step__body"><div class="rx-step__title"><span><em class="rx-linename">2호선</em> {{xferName}} 승차</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-subrow"><span>아현역 방면</span><button class="rx-pill" onClick="{{openSheet}}">환승역 바꾸기</button></div><div class="rx-subrow"><span>빠른 하차: 4-2</span><span class="rx-pills"><button class="rx-pill proto-dead">실시간</button><button class="rx-pill proto-dead">시간표</button></span></div><div class="rx-trains {{trainsCls}}"><div class="rx-trains__note {{guideCls}}">선택한 열차 기준으로 하차 알림이 제공됩니다.</div><div class="rx-trains__list"><button class="rx-train {{tr0}}" onClick="{{pickTrain0}}"><b>13:38</b><em class="proto-num proto-tick-{{rtick}}">{{tm0}}</em><span>내선순환행</span><i class="ic ic-check {{guideCls}}"></i></button><button class="rx-train {{tr1}}" onClick="{{pickTrain1}}"><b>13:42</b><em class="proto-num proto-tick-{{rtick}}">{{tm1}}</em><span>내선순환행</span><i class="ic ic-check {{guideCls}}"></i></button><button class="rx-train {{tr2}}" onClick="{{pickTrain2}}"><b>13:47</b><em class="proto-num proto-tick-{{rtick}}">{{tm2}}</em><span>내선순환행</span><i class="ic ic-check {{guideCls}}"></i></button></div><div class="rx-trains__more {{guideCls}}">열차 도착정보 더보기<i class="ic ic-chevr"></i></div></div><button class="rx-step__more proto-dead">{{subStations}}개 역 이동 · <b>34분</b><i class="ic ic-chev"></i></button></div></div>
+
+<div class="rx-step nm-lc--walk rx-step--walk"><div class="rx-step__rail"><span class="rx-ring nm-lc--subway-2"><i class="ic ic-subway"></i></span></div><div class="rx-step__body"><div class="rx-step__title"><span>강남역 하차</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-step__door">내리는 문: 오른쪽</div></div></div><div class="rx-step rx-step--end"><div class="rx-step__rail"><img class="rx-pinimg rx-pinimg--end" src="./assets/c1fb739fbb3206ee4cb1d66dfe4f410e.png" alt="도착"><span class="rx-chip"><span class="proto-num proto-tick-{{tick}}">{{arrive}}</span></span></div><div class="rx-step__body"><div class="rx-step__title"><span>강남역 2호선</span><img class="rx-pinbtn" src="./assets/db68196d4064590224aff47ab57acc4a.png" alt=""></div><div class="rx-step__addr">서울 송파구 올림픽로 265</div></div></div>
+
+</div>
+</div>
+<button class="rx-fab {{fabCls}}" aria-label="도착 정보 새로고침" onClick="{{refresh}}"><img class="rx-fab__img" src="./assets/c57734d206694508c23f1618b06a39cf.png" alt=""><span class="rx-fab__count">{{count}}</span></button><div class="nm-snackbar nm-snackbar--float proto-snack {{snackCls}}" role="status"><span class="nm-ico" data-icon="check-circle"></span><span>{{snackText}}</span></div>
+<div class="rx-bottom {{noGuideCls}}"><div class="rx-bottom__eta"><b><span class="proto-num proto-tick-{{tick}}">{{total}}</span>분</b><span><span class="proto-num proto-tick-{{tick}}">{{arrive}}</span> 도착</span></div><button class="rx-bbtn proto-dead">미리보기</button><button class="rx-bbtn rx-bbtn--solid" onClick="{{startNav}}"><i class="ic ic-bus"></i>안내시작</button></div><div class="rx-bottom rx-bottom--guide {{guideCls}}"><div class="rx-gbar"><div class="rx-gbar__title"><span><b><span class="proto-num proto-tick-{{tick}}">{{total}}</span></b>분</span><i></i><span><span class="proto-num proto-tick-{{tick}}">{{arrive}}</span> 도착</span></div><div class="rx-gprog" aria-label="도보, {{busName}}, 2호선 순서의 진행 표시"><img class="rx-gprog__play" src="./assets/a5b129d2b3a419b567bb5aa866651351.png" alt=""><span class="rx-gprog__bar" style="width: 10px; margin-left: -4px"></span><span class="rx-gprog__dot nm-lc--{{type}}"><i class="ic ic-bus"></i></span><span class="rx-gprog__bar rx-gprog__bar--line nm-lc--{{type}}" style="width: 26px; margin-left: -6px"></span><span class="rx-gprog__bar" style="width: 24px"></span><span class="rx-gprog__dot nm-lc--subway-2"><i class="ic ic-subway"></i></span><span class="rx-gprog__bar rx-gprog__bar--line nm-lc--subway-2" style="flex: 1; margin-left: -6px"></span></div></div><button class="rx-menubtn" aria-label="메뉴"><i class="ic ic-menu"></i></button></div>
+</div>
+</div>
+
+</div>
+
+
+<div class="nm-sheet-wrap proto-sheetwrap {{sheetCls}}"><button aria-label="닫기" onClick="{{closeSheet}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none"></button><div class="nm-sheet" style="padding-bottom:var(--space-8)"><div class="nm-sheet__handle"></div><div class="nm-sheet__header"><div class="nm-sheet__title">어느 역에서 갈아탈까요?</div><div class="nm-sheet__desc">버스에서 내려 2호선으로 갈아타는 역이에요.</div></div><div class="xf-head"><span>환승역</span><span>버스</span><span>도보</span><span>계단</span><span>도착</span><span></span></div><button class="xf-opt {{opt0}}" onClick="{{pickOpt0}}"><span class="xf-name"><span class="nm-line nm-line--subway nm-line--subway-2">2</span>신촌역</span><span>3분</span><span>127m</span><span class="nm-tag nm-tag--warn">계단 있음</span><span class="xf-arrive">{{optArrive0}}</span><span class="nm-radio"></span></button><button class="xf-opt {{opt1}}" onClick="{{pickOpt1}}"><span class="xf-name"><span class="nm-line nm-line--subway nm-line--subway-2">2</span>이대역</span><span>6분</span><span>80m</span><span class="nm-tag xf-tag--ok">계단 없음</span><span class="xf-arrive">{{optArrive1}}</span><span class="nm-radio"></span></button><button class="xf-opt {{opt2}}" onClick="{{pickOpt2}}"><span class="xf-name"><span class="nm-line nm-line--subway nm-line--subway-2">2</span>아현역</span><span>8분</span><span>210m</span><span class="nm-tag xf-tag--none">정보 없음</span><span class="xf-arrive">{{optArrive2}}</span><span class="nm-radio"></span></button><div class="nm-sheet__footer"><button class="nm-btn nm-btn--lg nm-btn--block rx-primary" onClick="{{applySheet}}">이 역으로 바꾸기</button></div></div></div>
+
+<div class="rx-banner proto-banner {{bannerCls}}" role="status"><img src="./assets/c4bd62d691a6d1f84479e1456eef4cc1.png" alt=""><div class="rx-banner__text"><b>길안내를 시작합니다.</b><span>강남역 2호선까지 이동</span></div><span class="rx-banner__when">지금</span></div>
+<div class="nm-homebar"></div></div></div>
+</div>
+<button class="nm-textbtn" onClick="{{resetAll}}" style="position: absolute; left: var(--space-16); bottom: var(--space-16)">처음으로</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":934}}'>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { screen: 'list', nav: false, bus: '753', alt: 'M6724', expanded: false, snack: false, sheet: false, opt: 0, tick: 0, instant: false, refreshing: false, count: 15, step: 0, rtick: 0, missed: false, guiding: false, banner: false, toast: false, train: 1 };
+    // README "고정 시나리오" 표 그대로
+    this.buses = {
+      'M6724': { type: 'bus-express', eta: 2, stops: 1, crowd: 'low', word: '여유', arrive: '14:14', total: 45, particle: '로' },
+      '753': { type: 'bus-trunk', eta: 4, stops: 3, crowd: 'low', word: '여유', arrive: '14:16', total: 47, particle: '으로' },
+      '7016': { type: 'bus-branch', eta: 5, stops: 3, crowd: 'mid', word: '보통', arrive: '14:17', total: 48, particle: '으로' },
+      '마포08': { type: 'bus-village', eta: 7, stops: 5, crowd: 'low', word: '여유', arrive: '14:21', total: 52, particle: '로' },
+      '7611': { type: 'bus-general', eta: 9, stops: 6, crowd: 'high', word: '혼잡', arrive: '14:22', total: 53, particle: '로' }
+    };
+
+    this.xfers = [
+      { name: '신촌역', exit: '신촌역 5번출구', ride: 3, stops: 2, dist: '127m', walk: 4, stairs: true, stairWord: '계단 있음', stairDetail: '신촌역 5번출구 방향 계단 24개를 내려가요. 엘리베이터는 2번출구 쪽에 있어요.', add: 0, stations: 18 },
+      { name: '이대역', exit: '이대역 3번출구', ride: 6, stops: 4, dist: '80m', walk: 2, stairs: false, stairWord: '계단 없음', stairDetail: '이대역 3번출구 앞 엘리베이터로 바로 내려가요. 계단 없이 갈 수 있어요.', add: 3, stations: 19 },
+      { name: '아현역', exit: '아현역 4번출구', ride: 8, stops: 5, dist: '210m', walk: 5, stairs: null, stairWord: '정보 없음', stairDetail: '이 구간은 계단 정보가 없어요.', add: 5, stations: 17 }
+    ];
+    this.fares = { 'M6724': '3,000원' };
+  }
+  componentDidMount() {
+    this.fit = () => {
+      // DeviceFrame README: 934 = 874 + 베젤 20 + 여백 40
+      const s = Math.min(1, window.innerHeight / 934, window.innerWidth / 462);
+      document.documentElement.style.setProperty('--proto-scale', String(s));
+    };
+    this.fit();
+    window.addEventListener('resize', this.fit);
+    this.hydrate = () => { if (window.NMap) window.NMap.hydrate(); };
+    this.hydrate();
+    this.observer = new MutationObserver(this.hydrate);
+    this.observer.observe(document.body, { childList: true, subtree: true });
+    this.hydrateTimer = setTimeout(this.hydrate, 300);
+    this.report();
+  }
+  report() { try { if (window.parent !== window) window.parent.postMessage({ proto: 'B', state: this.state }, '*'); } catch (e) {} }
+  componentDidUpdate() { if (this.hydrate) this.hydrate(); this.report(); }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.fit);
+    if (this.observer) this.observer.disconnect();
+    clearInterval(this.refreshTimer); clearTimeout(this.refreshDone); clearTimeout(this.snackTimer); clearTimeout(this.instantTimer); clearTimeout(this.hydrateTimer); clearTimeout(this.backTimer); clearTimeout(this.bannerTimer); clearTimeout(this.toastTimer);
+  }
+  armRefresh() {
+    // 1초마다 카운트만 줄고, 0초가 되면 아이콘이 한 바퀴 돈 뒤 15초로 돌아간다. 화면의 정보는 계속 보인다
+    clearInterval(this.refreshTimer); clearTimeout(this.refreshDone);
+    this.setState({ refreshing: false, count: 15 });
+    this.refreshTimer = setInterval(() => {
+      const s = this.state;
+      if (s.screen !== 'detail' || s.nav || s.refreshing) return;
+      if (s.count <= 1) { this.setState({ count: 0 }); this.refresh(); } else this.setState({ count: s.count - 1 });
+    }, 1000);
+  }
+  refresh(manual) {
+    if (this.state.refreshing) return;
+    clearTimeout(this.refreshDone);
+    this.setState({ refreshing: true });
+    this.refreshDone = setTimeout(() => {
+      this.setState({ refreshing: false, count: 15 });
+      if (manual) this.advance(); // 자동 15초는 돌기만 하고, 버튼을 눌렀을 때만 각본이 진행된다
+    }, 700);
+  }
+  advance() {
+    const s = this.state;
+    if (s.step === 0) { this.setState({ step: 1, rtick: s.rtick + 1 }); return; } // 1번째: 갱신되는 순간
+    if (s.step !== 1) return;
+    if (s.bus !== 'M6724') { this.setState({ step: 2, rtick: s.rtick + 1 }); return; }
+    // 2번째: 고른 M6724을 놓쳤다 → 가장 빨리 도착하는 753으로 자동 교체
+    clearTimeout(this.snackTimer);
+    this.setState({ step: 2, rtick: s.rtick + 1, bus: '753', expanded: false, missed: true, snack: true, tick: s.tick + 1 });
+    this.snackTimer = setTimeout(() => this.setState({ snack: false }), 4000);
+  }
+  sheetEl() { return document.querySelector('.rx-dsheet'); }
+  sheetMax() {
+    // 접힌 상태에는 손잡이와 하단 바만 남는다
+    const el = this.sheetEl(); if (!el) return 0;
+    const grab = el.querySelector('.rx-grab'), bottom = Array.from(el.querySelectorAll('.rx-bottom')).find((b) => b.offsetParent !== null);
+    const keep = (grab ? grab.offsetHeight : 0) + (bottom ? bottom.offsetHeight : 0);
+    return Math.max(0, el.parentElement.clientHeight - 118 - keep);
+  }
+  showLocate(on) {
+    const b = document.querySelector('.rx-maplocate'); if (b) b.classList.toggle('is-shown', !!on);
+  }
+  showFab(on) {
+    const fab = document.querySelector('.rx-fab'); if (!fab) return;
+    fab.style.opacity = on ? '' : '0'; fab.style.visibility = on ? '' : 'hidden';
+  }
+  setSheet(y, animate) {
+    const el = this.sheetEl(); if (!el) return;
+    const loc = document.querySelector('.rx-maplocate');
+    el.style.transition = animate ? '' : 'none';
+    if (loc) loc.style.transition = animate ? '' : 'none';
+    el.parentElement.style.setProperty('--sheet-y', y + 'px');
+    el.classList.toggle('is-collapsed', y > 0 && y >= this.sheetMax() - 1);
+    this.sheetY = y;
+  }
+  pick(name) {
+    if (name === 'M6724' && this.state.step >= 2) return;
+    clearTimeout(this.snackTimer);
+    this.setState({ missed: false });
+    if (name === this.state.bus) { this.setState({ expanded: false }); return; }
+    if (name === '753') {
+      this.setState((s) => ({ bus: '753', expanded: false, snack: false, tick: s.bus === '753' ? s.tick : s.tick + 1 }));
+      return;
+    }
+    this.setState((s) => ({ bus: name, alt: name, expanded: false, snack: false, tick: s.tick + 1 }));
+  }
+  listPick(e, name) {
+    e.stopPropagation();
+    this.setState({ screen: 'detail' }); this.armRefresh();
+    this.pick(name);
+  }
+  startGuide() {
+    // 실제 앱: 화면은 그대로 두고 안내중 상태로 바뀌며, 상단 알림과 하단 토스트가 잠깐 뜬다
+    clearTimeout(this.bannerTimer); clearTimeout(this.toastTimer); clearTimeout(this.snackTimer);
+    this.setState({ guiding: true, banner: true, snack: false, sheet: false });
+    this.bannerTimer = setTimeout(() => this.setState({ banner: false }), 4000);
+  }
+  resetDetail() {
+    clearTimeout(this.snackTimer); clearTimeout(this.bannerTimer); clearTimeout(this.toastTimer);
+    this.setState({ guiding: false, banner: false, toast: false, train: 1, step: 0, rtick: 0, missed: false, busList: false, bus: '753', expanded: false, snack: false, sheet: false, opt: 0, tick: 0, xfer: 0 });
+    document.querySelectorAll('.nm-scroll').forEach((el) => { el.scrollTop = 0; });
+    this.setSheet(0, false); this.showFab(true); this.showLocate(false);
+  }
+  jumpToList() {
+    clearTimeout(this.instantTimer);
+    this.setState({ screen: 'list', instant: true });
+    this.resetDetail();
+    this.instantTimer = setTimeout(() => this.setState({ instant: false }), 80);
+  }
+  jumpToListUnderNav() {
+    // 목록·상세 층만 전환 없이 바꾸고, 안내 화면은 300ms로 내려간다
+    const layers = [document.querySelector('.proto-list'), document.querySelector('.proto-detail')];
+    layers.forEach((el) => { if (el) el.style.transition = 'none'; });
+    this.setState({ screen: 'list' });
+    this.resetDetail();
+    clearTimeout(this.instantTimer);
+    this.instantTimer = setTimeout(() => { layers.forEach((el) => { if (el) el.style.transition = ''; }); }, 80);
+  }
+  addMin(hhmm, add) {
+    const p = hhmm.split(':');
+    const m = Number(p[0]) * 60 + Number(p[1]) + add;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+  renderVals() {
+    const s = this.state;
+    const cur = this.buses[s.bus];
+    const alt = this.buses[s.alt];
+    const changed = s.bus !== '753';
+    const gone = s.step >= 2;
+    const cc = (n) => (s.bus === n ? 'is-current' : '');
+    const ct = (n) => (s.bus === n ? '현재 경로' : '');
+    const open = (on) => (on ? 'is-open' : '');
+    const X = this.xfers[s.xfer || 0];
+    return {
+
+      xferName: X.name, xferExit: X.exit, xferDist: X.dist, xferWalkMin: X.walk, rideStops: X.stops, rideMin: X.ride, subStations: X.stations,
+      xferStairCls: X.stairs === true ? 'nm-tag--warn' : (X.stairs === false ? 'xf-tag--ok' : ''), xferStair: X.stairWord, xferStairDetail: X.stairDetail,
+      fare: this.fares[s.bus] || '1,750원',
+      instantCls: s.instant ? 'proto-instant' : '',
+      listCls: s.screen === 'detail' ? 'is-under' : '',
+      detailCls: s.screen === 'detail' ? 'is-in' : '',
+      fabCls: (s.refreshing ? 'is-loading' : '') + (s.snack ? ' is-raised' : ''),
+      count: s.count,
+      refresh: () => this.refresh(true),
+      guideCls: s.guiding ? '' : 'proto-hide', noGuideCls: s.guiding ? 'proto-hide' : '', hereCls: s.guiding ? 'is-here' : '',
+      pillsCls: s.guiding ? 'is-guiding' : '', trainsCls: s.guiding ? 'is-guiding' : '', islandCls: s.guiding ? 'is-live' : '', islandTime: '2분',
+      tr0: s.guiding && s.train === 0 ? 'is-selected' : '', tr1: s.guiding && s.train === 1 ? 'is-selected' : '', tr2: s.guiding && s.train === 2 ? 'is-selected' : '',
+      tm0: (9 - s.step) + '분', tm1: (13 - s.step) + '분', tm2: (18 - s.step) + '분',
+      pickTrain0: () => { if (this.state.guiding) this.setState({ train: 0 }); }, pickTrain1: () => { if (this.state.guiding) this.setState({ train: 1 }); }, pickTrain2: () => { if (this.state.guiding) this.setState({ train: 2 }); }, bannerCls: open(s.banner),
+      sheetCls: open(s.sheet),
+      legCls: open(!s.expanded && !changed),
+      cmpCls: open(s.expanded),
+      chgCls: open(!s.expanded && changed),
+      deltaCls: open(s.bus === 'M6724'), deltaText: '753보다 2분 빨라요',
+      snackCls: open(s.snack),
+      tick: s.tick === 0 ? 'none' : (s.tick % 2 ? 'a' : 'b'),
+      type: cur.type, busName: s.bus, eta: cur.eta - s.step, arrive: this.addMin(cur.arrive, X.add), total: cur.total + X.add,
+      altName: s.alt, altType: alt.type, asof: ['13:29', '13:30', '13:31'][s.step],
+      clock: ['13:29', '13:30', '13:31'][s.step],
+      rtick: s.rtick === 0 ? 'none' : (s.rtick % 2 ? 'a' : 'b'),
+      eM: gone ? '지나감' : (2 - s.step) + '분', e753: (4 - s.step) + '분', e7016: (5 - s.step) + '분', eMapo: (7 - s.step) + '분', e7611: (9 - s.step) + '분',
+      mTag: (gone || s.bus === 'M6724') ? '' : '가장 빠름',
+      cM: cc('M6724'), c753: cc('753'), c7016: cc('7016'), cMapo10: cc('마포08'), c7611: cc('7611'),
+      tM: ct('M6724'), t753: ct('753'), t7016: ct('7016'), tMapo10: ct('마포08'), t7611: ct('7611'), goneCls: gone ? 'is-gone' : '',
+      missCls: open(s.missed && !s.expanded && !changed),
+      snackText: s.xferSnack ? (X.name + '에서 갈아타요. ' + this.addMin(cur.arrive, X.add) + '에 도착해요.') : s.missed ? 'M6724을 놓쳤어요. 753으로 바꿨어요. 14:16에 도착해요.' : s.alt + alt.particle + ' 바꿨어요. ' + alt.arrive + '에 도착해요.',
+      altEta: (s.alt === 'M6724' && gone) ? '지나감' : (alt.eta - s.step) + '분', altStops: alt.stops, altCrowd: alt.crowd, altCrowdWord: alt.word, altArrive: alt.arrive, altParticle: alt.particle,
+      opt0: s.opt === 0 ? 'is-selected' : '', opt1: s.opt === 1 ? 'is-selected' : '', opt2: s.opt === 2 ? 'is-selected' : '',
+      optArrive0: cur.arrive, optArrive1: this.addMin(cur.arrive, 3), optArrive2: this.addMin(cur.arrive, 5), xfer: s.xfer || 0,
+      stop: (e) => { e.stopPropagation(); },
+      busListCls: open(s.busList),
+      toggleBusList: (e) => { e.stopPropagation(); this.setState((st) => ({ busList: !st.busList })); },
+      sheetDown: (e) => {
+        const scale = Number(getComputedStyle(document.documentElement).getPropertyValue('--proto-scale')) || 1;
+        this.drag = { y0: e.clientY, start: this.sheetY || 0, scale: scale, moved: 0 };
+        if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+        this.showFab(false);
+      },
+      sheetMove: (e) => {
+        const d = this.drag; if (!d) return;
+        const dy = (e.clientY - d.y0) / d.scale;
+        d.moved = Math.max(d.moved, Math.abs(dy)); d.last = dy;
+        if (d.moved > 4) this.setSheet(Math.min(this.sheetMax(), Math.max(0, d.start + dy)), false);
+      },
+      sheetUp: () => {
+        const d = this.drag; if (!d) return; this.drag = null;
+        const max = this.sheetMax();
+        let open;
+        if (d.moved <= 4) open = d.start > max / 2; // 탭: 접힌 상태면 펴고, 펴진 상태면 그대로
+        else open = d.last < 0 ? true : (d.last > 60 ? false : d.start === 0);
+        this.setSheet(open ? 0 : max, true);
+        this.showFab(open); this.showLocate(!open);
+      },
+      openDetail: () => { this.setState({ screen: 'detail' }); this.armRefresh(); },
+      openDetailKey: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.setState({ screen: 'detail' }); } },
+      goBack: () => {
+        this.setState({ screen: 'list', snack: false, sheet: false, banner: false, toast: false });
+        clearTimeout(this.backTimer);
+        this.backTimer = setTimeout(() => { if (this.state.screen === 'list') this.resetDetail(); }, 320);
+      },
+      expand: () => this.setState({ expanded: true }),
+      pickM6724: () => this.pick('M6724'), pick753: () => this.pick('753'), pick7016: () => this.pick('7016'), pickMapo10: () => this.pick('마포08'), pick7611: () => this.pick('7611'),
+      revert: () => this.pick('753'),
+      listPickM6724: (e) => this.listPick(e, 'M6724'), listPick753: (e) => this.listPick(e, '753'), listPick7016: (e) => this.listPick(e, '7016'), listPickMapo10: (e) => this.listPick(e, '마포08'), listPick7611: (e) => this.listPick(e, '7611'),
+      openSheet: () => this.setState((st) => ({ sheet: true, opt: st.xfer || 0 })),
+      applySheet: () => { clearTimeout(this.snackTimer); this.setState((st) => ({ sheet: false, xfer: st.opt, tick: st.tick + 1, snack: st.opt !== (st.xfer || 0), xferSnack: true })); this.snackTimer = setTimeout(() => this.setState({ snack: false, xferSnack: false }), 3000); },
+      closeSheet: () => this.setState({ sheet: false }),
+      pickOpt0: () => this.setState({ opt: 0 }), pickOpt1: () => this.setState({ opt: 1 }), pickOpt2: () => this.setState({ opt: 2 }),
+      startNav: () => this.startGuide(),
+      startNavFromList: (e) => { e.stopPropagation(); this.setState({ screen: 'detail' }); this.armRefresh(); this.startGuide(); },
+      resetAll: () => { this.setState({ nav: false }); this.jumpToList(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
