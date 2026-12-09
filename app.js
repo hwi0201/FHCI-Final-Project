@@ -152,7 +152,7 @@ function vIntro() {
       <li>마지막에 간단한 설문이 있습니다.</li>
     </ul></div>
     <h2>개인정보 및 동의</h2>
-    <p class="muted">응답은 익명으로 저장되고 수업 과제 분석에만 쓰여요. 언제든 중간에 그만둘 수 있고, 그만두면 응답은 저장되지 않아요. 휴대폰으로 참여하는 걸 추천해요.</p>
+    <p class="muted">응답은 익명으로 저장되고 수업 과제 분석에만 쓰입니다. 언제든 중간에 그만둘 수 있고, 그만두면 응답은 저장되지 않습니다. 휴대폰으로 참여하는 걸 추천합니다.</p>
     <label class="check"><input type="checkbox" id="agree"> 위 내용을 확인했고 테스트 참여에 동의해요.</label>
   </div>
   <div class="bottom"><button class="btn" id="next" disabled>시작하기</button></div>`;
