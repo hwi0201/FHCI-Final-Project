@@ -178,10 +178,10 @@ function bindOpts(onChange) {
 
 function vDemo() {
   const qsList = [
-    { k: 'age', t: '나이대가 어떻게 되세요?', o: ['10대', '20대 초반', '20대 후반', '30대', '40대 이상'] },
-    { k: 'job', t: '지금 하시는 일은요?', o: ['대학(원)생', '직장인', '기타'] },
-    { k: 'mapApp', t: '평소에 가장 많이 쓰는 지도 앱은요?', o: ['네이버 지도', '카카오맵', '구글 지도', 'T맵', '기타'] },
-    { k: 'transitFreq', t: '지도 앱으로 대중교통 길찾기를 얼마나 자주 하세요?', o: ['거의 매일', '주 2~3회', '주 1회', '월 1~2회', '거의 안 함'] }
+    { k: 'age', t: '나이대가 어떻게 되십니까?', o: ['10대', '20대 초반', '20대 후반', '30대', '40대 이상'] },
+    { k: 'job', t: '지금 하시는 일은 무엇입니까?', o: ['대학(원)생', '직장인', '기타'] },
+    { k: 'mapApp', t: '평소에 가장 많이 쓰는 지도 앱은 무엇입니까?', o: ['네이버 지도', '카카오맵', '구글 지도', 'T맵', '기타'] },
+    { k: 'transitFreq', t: '지도 앱으로 대중교통 길찾기를 얼마나 자주 하십니까?', o: ['거의 매일', '주 2~3회', '주 1회', '월 1~2회', '거의 안 함'] }
   ];
   $app.innerHTML = `${progressBar()}
   <div class="page">
@@ -203,13 +203,13 @@ function vRoundIntro(f) {
   $app.innerHTML = `${progressBar()}
   <div class="page">
     <span class="badge">${first ? '첫 번째' : '두 번째'} 화면</span>
-    <h1>${first ? '첫 번째 화면으로<br>작업 3개를 해볼게요' : '이번엔 다른 화면으로<br>작업 3개를 해볼게요'}</h1>
-    <p>${first ? '작업마다 상황 설명이 먼저 나와요. 읽고 시작을 누르면 화면이 열려요.' : '아까와 비슷한 상황이지만 장소와 버스는 달라요. 화면 구성도 아까와 다를 수 있어요.'}</p>
+    <h1>${first ? '첫 번째 화면으로<br>작업 3개를 해보겠습니다' : '이번엔 다른 화면으로<br>작업 3개를 해보겠습니다'}</h1>
+    <p>${first ? '작업마다 상황 설명이 먼저 나옵니다. 읽고 시작을 누르면 화면이 열립니다.' : '아까와 비슷한 상황이지만 장소와 버스는 다릅니다. 화면 구성도 아까와 다를 수 있습니다.'}</p>
     <div class="infobox"><ul>
-      <li>화면 위 검은 띠에 할 일이 계속 보여요.</li>
+      <li>화면 위 검은 띠에 할 일이 계속 보입니다.</li>
       <li>다 했으면 화면 아래 파란 <b>답하기</b> 버튼을 눌러 주세요.</li>
-      <li>도저히 못 찾겠으면 답하기에서 <b>모르겠어요</b>를 골라도 괜찮아요.</li>
-      <li>한 작업에 최대 ${TIME_LIMIT / 60}분이 지나면 자동으로 다음으로 넘어가요.</li>
+      <li>도저히 못 찾겠으면 답하기에서 <b>모르겠어요</b>를 골라도 괜찮습니다.</li>
+      <li>한 작업에 최대 ${TIME_LIMIT / 60}분이 지나면 자동으로 다음으로 넘어갑니다.</li>
     </ul></div>
   </div>
   <div class="bottom"><button class="btn" id="next">확인</button></div>`;
@@ -226,7 +226,7 @@ function vSituation(f) {
       <p class="story">${esc(T.story(s))}</p>
       <div class="mission">${esc(T.mission(s))}</div>
     </div>
-    <p class="muted" style="margin-top:14px">시작을 누르면 시간이 재기 시작해요.</p>
+    <p class="muted" style="margin-top:14px">시작을 누르면 시간이 재기 시작합니다.</p>
   </div>
   <div class="bottom"><button class="btn" id="next">시작</button></div>`;
   document.getElementById('next').onclick = () => go();
@@ -340,7 +340,7 @@ function vTask(f) {
   frame.onload = () => {
     try { wireFrame(frame.contentDocument); } catch (e) {}
     run.t0 = performance.now();
-    run.timer = setTimeout(() => { if (!run.done) { toast('시간이 지나서 다음으로 넘어가요'); finishTask(false, false, true); } }, TIME_LIMIT * 1000);
+    run.timer = setTimeout(() => { if (!run.done) { toast('시간이 지나서 다음으로 넘어갑니다'); finishTask(false, false, true); } }, TIME_LIMIT * 1000);
     if (T.push) run.pushTimer = setTimeout(showMissPush, 1000);
   };
   frame.src = s.page[run.ver] + '?r=' + Date.now();
@@ -420,7 +420,7 @@ function vSeq(f) {
   let val = null;
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">${rec.ok ? '작업 완료' : '다음으로 넘어가요'}</span>
+    <span class="badge">${rec.ok ? '작업 완료' : '다음으로 넘어갑니다'}</span>
     <h1>방금 작업은 얼마나 쉬웠나요?</h1>
     <div class="likert seven opts" data-name="seq">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="opt" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="lk-lab"><span>매우 어려움</span><span>매우 쉬움</span></div>
@@ -451,7 +451,7 @@ function vSurvey(f) {
 function vFinal() {
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <h1>마지막 질문이에요</h1>
+    <h1>마지막 질문입니다</h1>
     <div class="q"><div class="qt">두 화면 중 어느 쪽이 더 쓰기 편했나요?</div>${optGroup('prefer', ['첫 번째 화면', '두 번째 화면', '비슷했다'], D.prefer)}</div>
     <div class="q"><div class="qt">불편했던 점이나 좋았던 점이 있으면 자유롭게 적어주세요. (선택)</div><textarea id="cmt" placeholder="예) 버스 바꾸는 버튼을 찾기 어려웠어요"></textarea></div>
   </div>
@@ -519,13 +519,13 @@ function vDone() {
   $app.innerHTML = `${progressBar()}
   <div class="page">
     <span class="badge">완료</span>
-    <h1>참여해 주셔서 감사해요!</h1>
-    <p>응답이 저장됐어요. 저희 기말 프로젝트에 큰 도움이 돼요.</p>
+    <h1>참여해 주셔서 감사합니다!</h1>
+    <p>응답이 저장되었습니다. 저희 기말 프로젝트에 큰 도움이 됩니다.</p>
     <h2>스타벅스 기프티콘 추첨 (선택)</h2>
-    <p>참여해 주신 분 중 추첨을 통해 스타벅스 기프티콘을 드려요. 원하시면 휴대폰 번호를 남겨주세요.</p>
-    <p class="muted">번호는 응답 내용과 따로 저장되고, 경품 발송에만 쓰인 뒤 발송이 끝나면 바로 삭제돼요.</p>
+    <p>참여해 주신 분 중 추첨을 통해 스타벅스 기프티콘을 드립니다. 원하시면 휴대폰 번호를 남겨주세요.</p>
+    <p class="muted">번호는 응답 내용과 따로 저장되고, 경품 발송에만 쓰인 뒤 발송이 끝나면 바로 삭제됩니다.</p>
     <input type="tel" id="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13">
-    <label class="check" style="margin-top:10px"><input type="checkbox" id="pagree"> 경품 발송을 위한 휴대폰 번호 수집에 동의해요.</label>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="pagree"> 경품 발송을 위한 휴대폰 번호 수집에 동의합니다.</label>
     <button class="btn" id="enter" style="margin-top:14px" disabled>응모하기</button>
     <p class="muted" id="emsg" style="margin-top:10px"></p>
   </div>`;
@@ -543,7 +543,7 @@ function vDone() {
     await post({ type: 'contact', phone: ph.value.trim(), at: new Date().toISOString() });
     en.textContent = '응모 완료';
     ph.disabled = true; ag.disabled = true;
-    document.getElementById('emsg').textContent = '응모됐어요. 당첨되면 문자로 연락드릴게요.';
+    document.getElementById('emsg').textContent = '응모되었습니다. 당첨되면 문자로 연락드리겠습니다.';
   };
 }
 
