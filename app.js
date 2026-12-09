@@ -5,11 +5,11 @@ const TIME_LIMIT = 120;
 let LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko';
 const L = (ko, en) => (LANG === 'en' ? en : ko);
 const EN_NAME = {
-  '서강대학교 후문': 'Sogang Univ. Back Gate', '서강대학교 정문': 'Sogang Univ. Main Gate',
-  '서강대후문.마포아트센터': 'Sogang Univ. Back Gate.Mapo Art Center', '서강대정문.신수동': 'Sogang Univ. Main Gate.Sinsu-dong',
-  '잠실역': 'Jamsil Station', '강남역': 'Gangnam Station',
+  '서강대학교 후문': 'Sogang Univ. Back Gate',
+  '서강대후문.마포아트센터': 'Sogang Univ. Back Gate.Mapo Art Center',
+  '잠실역': 'Jamsil Station',
   '이대역': 'Ewha Womans Univ.', '신촌역': 'Sinchon', '아현역': 'Ahyeon',
-  '마포10': 'Mapo10', '마포08': 'Mapo08',
+  '마포10': 'Mapo10',
   '계단 있음': 'Stairs', '계단 없음': 'No stairs', '모르겠어요': "I don't know",
   '10대': 'Teens', '20대 초반': 'Early 20s', '20대 후반': 'Late 20s', '30대': '30s', '40대 이상': '40s or older',
   '대학(원)생': 'Student', '직장인': 'Employed', '기타': 'Other',
@@ -19,6 +19,7 @@ const EN_NAME = {
 };
 const N = x => (LANG === 'en' && EN_NAME[x]) || x;
 
+// 시나리오는 잠실 하나만 쓴다. 두 라운드 모두 같은 상황으로 A/B 화면만 바뀐다
 const SC = [
   {
     id: 1, page: { A: 'a.html', B: 'b.html' },
@@ -26,15 +27,9 @@ const SC = [
     stopName: '서강대후문.마포아트센터', topBus: '173', fastBus: 'M7731',
     firstSt: '이대역', stairFree: '신촌역',
     busChoices: ['M7731', '6716', '마포10'], stChoices: ['이대역', '신촌역', '아현역']
-  },
-  {
-    id: 2, page: { A: 'a2.html', B: 'b2.html' },
-    from: '서강대학교 정문', destName: '강남역', depart: '13:29',
-    stopName: '서강대정문.신수동', topBus: '753', fastBus: 'M6724',
-    firstSt: '신촌역', stairFree: '이대역',
-    busChoices: ['M6724', '7016', '마포08'], stChoices: ['신촌역', '이대역', '아현역']
   }
 ];
+const scenarioOf = r => SC[0];
 
 const TASKS = [
   {
@@ -244,7 +239,7 @@ function vRoundIntro(f) {
     <span class="badge">${first ? L('첫 번째 화면', 'First screen') : L('두 번째 화면', 'Second screen')}</span>
     <h1>${first ? L('첫 번째 화면으로<br>작업 3개를 해보겠습니다', 'Let’s do 3 tasks<br>on the first screen') : L('이번엔 다른 화면으로<br>작업 3개를 해보겠습니다', 'Now 3 tasks<br>on a different screen')}</h1>
     <p>${first ? L('작업마다 상황 설명이 먼저 나옵니다. 읽고 시작을 누르면 화면이 열립니다.', 'Each task starts with a short situation. Read it and tap Start to open the screen.')
-      : L('아까와 비슷한 상황이지만 장소와 버스는 다릅니다. 화면 구성도 아까와 다를 수 있습니다.', 'The situations are similar, but the places and buses are different. The screen layout may also be different.')}</p>
+      : L('아까와 같은 상황으로 한 번 더 해봅니다. 이번에는 화면 구성이 다를 수 있습니다.', 'You will do the same situations once more. This time the screen layout may be different.')}</p>
     <div class="infobox"><ul>
       ${L(`<li>화면 위 검은 띠에 할 일이 계속 보입니다.</li>
       <li>다 했으면 화면 아래 파란 <b>답하기</b> 버튼을 눌러 주세요.</li>
@@ -261,7 +256,7 @@ function vRoundIntro(f) {
 }
 
 function vSituation(f) {
-  const s = SC[f.r], T = TASKS[f.k];
+  const s = scenarioOf(f.r), T = TASKS[f.k];
   $app.innerHTML = `${progressBar()}
   <div class="sit">
     <p class="muted" style="margin:0 0 10px">${f.r === 0 ? L('첫 번째 화면', 'First screen') : L('두 번째 화면', 'Second screen')} · ${L('작업', 'Task')} ${f.k + 1} / 3</p>
@@ -290,7 +285,7 @@ const MOBILE_CSS = `
 function isNarrow(doc) { return (doc.defaultView ? doc.defaultView.innerWidth : window.innerWidth) < 600; }
 
 function newRun(f) {
-  const s = SC[f.r];
+  const s = scenarioOf(f.r);
   return {
     r: f.r, k: f.k, ver: verOf(f.r), s, T: TASKS[f.k],
     t0: 0, taps: 0, irr: 0, backs: 0, first: '', firstMs: '', firstOk: '',
