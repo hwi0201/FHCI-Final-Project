@@ -6,13 +6,15 @@ const SC = [
     id: 1, page: { A: 'a.html', B: 'b.html' },
     from: '서강대학교 후문', destName: '잠실역', depart: '08:29',
     stopName: '서강대후문.마포아트센터', topBus: '173', fastBus: 'M7731',
-    firstSt: '이대역', stairFree: '신촌역'
+    firstSt: '이대역', stairFree: '신촌역',
+    busChoices: ['M7731', '6716', '마포10'], stChoices: ['이대역', '신촌역', '아현역']
   },
   {
     id: 2, page: { A: 'a2.html', B: 'b2.html' },
     from: '서강대학교 정문', destName: '강남역', depart: '13:29',
     stopName: '서강대정문.신수동', topBus: '753', fastBus: 'M6724',
-    firstSt: '신촌역', stairFree: '이대역'
+    firstSt: '신촌역', stairFree: '이대역',
+    busChoices: ['M6724', '7016', '마포08'], stChoices: ['신촌역', '이대역', '아현역']
   }
 ];
 
@@ -21,9 +23,12 @@ const TASKS = [
     id: 'T1',
     meta: s => [s.depart, s.from + ' 앞', s.destName + ' 가는 길'],
     story: s => `${s.from}에서 ${s.destName}까지 가려고 지도 앱으로 길찾기를 켰어요. 정류장으로 걸어가는데 타려던 ${s.topBus}번 버스가 눈앞에서 떠나버렸어요.`,
-    mission: s => `${s.destName}에 가장 빨리 도착하는 다른 버스로 경로를 바꿔 주세요.`,
+    mission: s => `${s.destName}에 가장 빨리 도착하는 다른 버스로 경로를 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
     short: s => `${s.destName}에 <b>가장 빨리 도착하는 다른 버스</b>로 경로 바꾸기`,
     done: (st, s) => st.screen === 'detail' && st.bus === s.fastBus,
+    ask: s => '어느 버스로 바꿨나요?',
+    choices: s => s.busChoices,
+    correct: s => s.fastBus,
     first: s => ({ A: ['card-' + s.fastBus], B: ['plus4', 'card-main'] }),
     push: true
   },
@@ -31,20 +36,23 @@ const TASKS = [
     id: 'T2',
     meta: s => [s.depart, s.from + ' 앞', '무릎 통증'],
     story: s => `어제 운동하다가 무릎을 다쳐서 계단을 오르내리기가 힘들어요. 버스에서 내려 지하철로 갈아탈 때 계단이 없는 길로 가고 싶어요.`,
-    mission: s => `계단 없이 2호선으로 갈아탈 수 있는 역으로 환승역을 바꿔 주세요.`,
+    mission: s => `계단 없이 2호선으로 갈아탈 수 있는 역으로 환승역을 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
     short: s => `<b>계단 없는 역</b>으로 환승역 바꾸기`,
     done: (st) => st.screen === 'detail' && st.xfer === 1,
+    ask: s => '어느 역에서 갈아타는 걸로 바꿨나요?',
+    choices: s => s.stChoices,
+    correct: s => s.stairFree,
     first: s => ({ A: ['card-Sinchon'], B: ['card-main'] })
   },
   {
     id: 'T3',
     meta: s => [s.depart, s.from + ' 앞', '캐리어'],
     story: s => `큰 캐리어를 끌고 있어서 계단이 있으면 힘들어요. 가장 위에 있는 ${s.topBus}번 경로로 가려고 하는데, 버스에서 내려 지하철역까지 걸어가는 길에 계단이 있는지 미리 확인하고 싶어요.`,
-    mission: s => `가장 위 경로에서 버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있는지 확인하고, 위의 '답하기'를 눌러 주세요.`,
+    mission: s => `가장 위 경로에서 버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있는지 확인한 다음, 아래 '답하기'를 눌러 주세요.`,
     short: s => `가장 위 경로, <b>${s.firstSt}까지 걷는 길에 계단</b>이 있는지 확인`,
     ask: s => `버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있나요?`,
-    choices: ['계단 있음', '계단 없음'],
-    correct: '계단 있음',
+    choices: s => ['계단 있음', '계단 없음'],
+    correct: s => '계단 있음',
     first: s => ({ A: ['card-main'], B: ['card-main'] })
   }
 ];
@@ -199,7 +207,8 @@ function vRoundIntro(f) {
     <p>${first ? '작업마다 상황 설명이 먼저 나와요. 읽고 시작을 누르면 화면이 열려요.' : '아까와 비슷한 상황이지만 장소와 버스는 달라요. 화면 구성도 아까와 다를 수 있어요.'}</p>
     <div class="infobox"><ul>
       <li>화면 위 검은 띠에 할 일이 계속 보여요.</li>
-      <li>도저히 못 찾겠으면 <b>포기</b>를 눌러도 괜찮아요.</li>
+      <li>다 했으면 화면 아래 파란 <b>답하기</b> 버튼을 눌러 주세요.</li>
+      <li>도저히 못 찾겠으면 답하기에서 <b>모르겠어요</b>를 골라도 괜찮아요.</li>
       <li>한 작업에 최대 ${TIME_LIMIT / 60}분이 지나면 자동으로 다음으로 넘어가요.</li>
     </ul></div>
   </div>
@@ -323,13 +332,8 @@ function vTask(f) {
   $app.innerHTML = `
   <div class="taskbar">
     <div class="tt">${T.short(s)}</div>
-    ${T.ask ? '<button class="found" id="found">답하기</button>' : ''}
-    <button id="giveup">포기</button>
   </div>
-  <div id="proto"><iframe id="pframe" title="길찾기 화면"></iframe></div>`;
-  document.getElementById('giveup').onclick = () => {
-    if (confirm('이 작업을 포기하고 다음으로 넘어갈까요?')) finishTask(false, true);
-  };
+  <div id="proto"><iframe id="pframe" title="길찾기 화면"></iframe><button class="answer-fab" id="found">답하기</button></div>`;
   const fb = document.getElementById('found');
   if (fb) fb.onclick = () => askAnswer();
   const frame = document.getElementById('pframe');
@@ -349,11 +353,7 @@ window.addEventListener('message', e => {
   const st = e.data.state;
   const sc = screenOf(st);
   if (sc !== run.scr) { if (run.scr !== null) run.screens++; run.scr = sc; run.path += (run.path ? '>' : '') + sc; }
-  if (!run.hit && run.T.done && run.T.done(st, run.s)) {
-    run.hit = true;
-    const at = performance.now();
-    setTimeout(() => finishTask(true, false, false, { at }), 600);
-  }
+  run.last = st;
 });
 
 function showMissPush() {
@@ -381,6 +381,7 @@ function finishTask(ok, gaveUp, timeout, extra = {}) {
     giveup: gaveUp ? 1 : 0, timeout: timeout ? 1 : 0, log: run.log.join(' | ')
   };
   if (extra.answer !== undefined) rec.answer = extra.answer;
+  if (extra.stateOk !== undefined) rec.stateOk = extra.stateOk;
   D.rounds[run.r] = D.rounds[run.r] || { ver: run.ver, scenario: run.s.id, tasks: [], seq: [], survey: {} };
   D.rounds[run.r].tasks[run.k] = rec;
   setTimeout(() => go(), 250);
@@ -390,7 +391,7 @@ function askAnswer() {
   const T = run.T, s = run.s;
   const pausedAt = performance.now();
   run.paused = 1;
-  const opts = [...T.choices].sort(() => Math.random() - 0.5);
+  const opts = [...T.choices(s)].sort(() => Math.random() - 0.5);
   opts.push('모르겠어요');
   const box = document.createElement('div');
   box.id = 'ansbox';
@@ -403,7 +404,13 @@ function askAnswer() {
   document.getElementById('proto').appendChild(box);
   box.onclick = e => {
     const a = e.target.closest('[data-ans]');
-    if (a) { run.paused = 0; finishTask(a.dataset.ans === T.correct, false, false, { answer: a.dataset.ans, at: pausedAt }); return; }
+    if (a) {
+      run.paused = 0;
+      const ansOk = a.dataset.ans === T.correct(s);
+      const stateOk = T.done ? (run.last && T.done(run.last, s) ? 1 : 0) : '';
+      finishTask(ansOk && stateOk !== 0, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk, at: pausedAt });
+      return;
+    }
     if (e.target.closest('[data-a="ansclose"]')) { run.t0 += performance.now() - pausedAt; run.paused = 0; box.remove(); }
   };
 }
@@ -475,6 +482,7 @@ function flatRow() {
       ['sec', 'ok', 'taps', 'err', 'irr', 'backs', 'firstOk', 'firstMs', 'first', 'screens', 'path', 'scroll', 'giveup', 'timeout'].forEach(x => { row[p + x] = t[x]; });
       row[p + 'seq'] = r.seq[k];
       if (t.answer !== undefined) row[p + 'answer'] = t.answer;
+      if (t.stateOk !== undefined && t.stateOk !== '') row[p + 'stateOk'] = t.stateOk;
       row[p + 'log'] = t.log;
     });
     SURVEY.forEach(q => { row[`${v}_${q.k}`] = r.survey[q.k]; });
