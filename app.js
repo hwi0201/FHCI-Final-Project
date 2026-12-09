@@ -1,6 +1,24 @@
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyP0IQn87SfO4l2XPtffPVLyOMriWqVIabH-TsDg3ss-QoTGJbJb8YVrRUm7ARyQvfa/exec';
 const TIME_LIMIT = 120;
 
+// 언어: 첫 화면에서 바꿀 수 있고, ?lang=en 으로 시작할 수도 있다. 기록되는 값(답, 기본정보)은 언어와 상관없이 한국어로 저장한다.
+let LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko';
+const L = (ko, en) => (LANG === 'en' ? en : ko);
+const EN_NAME = {
+  '서강대학교 후문': 'Sogang Univ. Back Gate', '서강대학교 정문': 'Sogang Univ. Main Gate',
+  '서강대후문.마포아트센터': 'Sogang Univ. Back Gate.Mapo Art Center', '서강대정문.신수동': 'Sogang Univ. Main Gate.Sinsu-dong',
+  '잠실역': 'Jamsil Station', '강남역': 'Gangnam Station',
+  '이대역': 'Ewha Womans Univ.', '신촌역': 'Sinchon', '아현역': 'Ahyeon',
+  '마포10': 'Mapo10', '마포08': 'Mapo08',
+  '계단 있음': 'Stairs', '계단 없음': 'No stairs', '모르겠어요': "I don't know",
+  '10대': 'Teens', '20대 초반': 'Early 20s', '20대 후반': 'Late 20s', '30대': '30s', '40대 이상': '40s or older',
+  '대학(원)생': 'Student', '직장인': 'Employed', '기타': 'Other',
+  '네이버 지도': 'Naver Map', '카카오맵': 'Kakao Map', '구글 지도': 'Google Maps', 'T맵': 'TMAP',
+  '거의 매일': 'Almost daily', '주 2~3회': '2-3 times a week', '주 1회': 'Once a week', '월 1~2회': '1-2 times a month', '거의 안 함': 'Rarely',
+  '첫 번째 화면': 'First screen', '두 번째 화면': 'Second screen', '비슷했다': 'About the same'
+};
+const N = x => (LANG === 'en' && EN_NAME[x]) || x;
+
 const SC = [
   {
     id: 1, page: { A: 'a.html', B: 'b.html' },
@@ -21,12 +39,14 @@ const SC = [
 const TASKS = [
   {
     id: 'T1',
-    meta: s => [s.depart, s.from + ' 앞', s.destName + ' 가는 길'],
-    story: s => `${s.from}에서 ${s.destName}까지 가려고 지도 앱으로 길찾기를 켰어요. 정류장으로 걸어가는데 타려던 ${s.topBus}번 버스가 눈앞에서 떠나버렸어요.`,
-    mission: s => `${s.destName}에 가장 빨리 도착하는 다른 버스로 경로를 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
-    short: s => `${s.destName}에 <b>가장 빨리 도착하는 다른 버스</b>로 경로 바꾸기`,
+    meta: s => L([s.depart, s.from + ' 앞', s.destName + ' 가는 길'], [s.depart, 'At ' + N(s.from), 'To ' + N(s.destName)]),
+    story: s => L(`${s.from}에서 ${s.destName}까지 가려고 지도 앱으로 길찾기를 켰어요. 정류장으로 걸어가는데 타려던 ${s.topBus}번 버스가 눈앞에서 떠나버렸어요.`,
+      `You opened the map app to get from ${N(s.from)} to ${N(s.destName)}. On your way to the bus stop, the bus ${s.topBus} you were going to take just left in front of you.`),
+    mission: s => L(`${s.destName}에 가장 빨리 도착하는 다른 버스로 경로를 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
+      `Change your route to the other bus that gets you to ${N(s.destName)} the earliest, then tap 'Answer' below.`),
+    short: s => L(`${s.destName}에 <b>가장 빨리 도착하는 다른 버스</b>로 경로 바꾸기`, `Change to the <b>other bus that arrives earliest</b> at ${N(s.destName)}`),
     done: (st, s) => st.screen === 'detail' && st.bus === s.fastBus,
-    ask: s => '어느 버스로 바꿨나요?',
+    ask: s => L('어느 버스로 바꿨나요?', 'Which bus did you change to?'),
     choices: s => s.busChoices,
     correct: s => s.fastBus,
     first: s => ({ A: ['card-' + s.fastBus], B: ['plus4', 'card-main'] }),
@@ -34,23 +54,27 @@ const TASKS = [
   },
   {
     id: 'T2',
-    meta: s => [s.depart, s.from + ' 앞', '무릎 통증'],
-    story: s => `어제 운동하다가 무릎을 다쳐서 계단을 오르내리기가 힘들어요. 버스에서 내려 지하철로 갈아탈 때 계단이 없는 길로 가고 싶어요.`,
-    mission: s => `계단 없이 2호선으로 갈아탈 수 있는 역으로 환승역을 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
-    short: s => `<b>계단 없는 역</b>으로 환승역 바꾸기`,
+    meta: s => L([s.depart, s.from + ' 앞', '무릎 통증'], [s.depart, 'At ' + N(s.from), 'Knee pain']),
+    story: s => L(`어제 운동하다가 무릎을 다쳐서 계단을 오르내리기가 힘들어요. 버스에서 내려 지하철로 갈아탈 때 계단이 없는 길로 가고 싶어요.`,
+      `You hurt your knee while exercising yesterday, so stairs are hard for you. When you get off the bus and transfer to the subway, you want a way without stairs.`),
+    mission: s => L(`계단 없이 2호선으로 갈아탈 수 있는 역으로 환승역을 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
+      `Change your transfer to a station where you can get on Line 2 without stairs, then tap 'Answer' below.`),
+    short: s => L(`<b>계단 없는 역</b>으로 환승역 바꾸기`, `Change the transfer to a <b>station without stairs</b>`),
     done: (st) => st.screen === 'detail' && st.xfer === 1,
-    ask: s => '어느 역에서 갈아타는 걸로 바꿨나요?',
+    ask: s => L('어느 역에서 갈아타는 걸로 바꿨나요?', 'Which station did you change the transfer to?'),
     choices: s => s.stChoices,
     correct: s => s.stairFree,
     first: s => ({ A: ['card-Sinchon'], B: ['card-main'] })
   },
   {
     id: 'T3',
-    meta: s => [s.depart, s.from + ' 앞', '캐리어'],
-    story: s => `큰 캐리어를 끌고 있어서 계단이 있으면 힘들어요. 가장 위에 있는 ${s.topBus}번 경로로 가려고 하는데, 버스에서 내려 지하철역까지 걸어가는 길에 계단이 있는지 미리 확인하고 싶어요.`,
-    mission: s => `가장 위 경로에서 버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있는지 확인한 다음, 아래 '답하기'를 눌러 주세요.`,
-    short: s => `가장 위 경로, <b>${s.firstSt}까지 걷는 길에 계단</b>이 있는지 확인`,
-    ask: s => `버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있나요?`,
+    meta: s => L([s.depart, s.from + ' 앞', '캐리어'], [s.depart, 'At ' + N(s.from), 'Suitcase']),
+    story: s => L(`큰 캐리어를 끌고 있어서 계단이 있으면 힘들어요. 가장 위에 있는 ${s.topBus}번 경로로 가려고 하는데, 버스에서 내려 지하철역까지 걸어가는 길에 계단이 있는지 미리 확인하고 싶어요.`,
+      `You are pulling a big suitcase, so stairs are a problem. You plan to take the top route (bus ${s.topBus}), and you want to check in advance whether there are stairs on the walk from the bus stop to the subway station.`),
+    mission: s => L(`가장 위 경로에서 버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있는지 확인한 다음, 아래 '답하기'를 눌러 주세요.`,
+      `On the top route, check whether there are stairs on the walk from the bus to ${N(s.firstSt)} station, then tap 'Answer' below.`),
+    short: s => L(`가장 위 경로, <b>${s.firstSt}까지 걷는 길에 계단</b>이 있는지 확인`, `Top route: are there <b>stairs on the walk to ${N(s.firstSt)}</b>?`),
+    ask: s => L(`버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있나요?`, `Are there stairs on the walk from the bus to ${N(s.firstSt)} station?`),
     choices: s => ['계단 있음', '계단 없음'],
     correct: s => '계단 있음',
     first: s => ({ A: ['card-main'], B: ['card-main'] })
@@ -58,16 +82,16 @@ const TASKS = [
 ];
 
 const SURVEY = [
-  { k: 'eff1', t: '원하는 작업을 문제없이 끝낼 수 있었다.' },
-  { k: 'eff2', t: '필요한 정보를 쉽게 찾을 수 있었다.' },
-  { k: 'efc1', t: '작업을 빠르게 끝낼 수 있었다.' },
-  { k: 'efc2', t: '작업을 끝내는 데 불필요한 단계가 많았다.' },
-  { k: 'sat1', t: '화면 구성이 이해하기 쉬웠다.' },
-  { k: 'sat2', t: '실제로 길찾기를 할 때도 이 화면을 쓰고 싶다.' }
+  { k: 'eff1', t: '원하는 작업을 문제없이 끝낼 수 있었다.', en: 'I could complete the tasks without problems.' },
+  { k: 'eff2', t: '필요한 정보를 쉽게 찾을 수 있었다.', en: 'I could easily find the information I needed.' },
+  { k: 'efc1', t: '작업을 빠르게 끝낼 수 있었다.', en: 'I could complete the tasks quickly.' },
+  { k: 'efc2', t: '작업을 끝내는 데 불필요한 단계가 많았다.', en: 'There were too many unnecessary steps to complete the tasks.' },
+  { k: 'sat1', t: '화면 구성이 이해하기 쉬웠다.', en: 'The screen layout was easy to understand.' },
+  { k: 'sat2', t: '실제로 길찾기를 할 때도 이 화면을 쓰고 싶다.', en: 'I would like to use this screen when I actually look up routes.' }
 ];
 
 const D = {
-  pid: '', order: '', mode: '', device: '', startedAt: '',
+  pid: '', order: '', mode: '', device: '', startedAt: '', lang: '',
   demo: {}, rounds: [], prefer: '', comment: ''
 };
 let flow = [];
@@ -139,30 +163,45 @@ function progressBar() {
   return `<div class="progress"><i style="width:${pct}%"></i></div>`;
 }
 
+function setLang(l) {
+  LANG = l; D.lang = l;
+  document.documentElement.lang = l;
+  document.title = L('길찾기 사용성 테스트', 'Route Search Usability Test');
+}
+
 function vIntro() {
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">사용성 테스트 · 약 10분</span>
-    <h1>지도 앱 대중교통 길찾기<br>사용성 테스트에 참여해 주세요</h1>
-    <p>안녕하세요! 저희는 서강대학교 <b>Foundations of HCI</b> 수업을 듣는 학생들입니다. 기말 프로젝트로 네이버 지도 앱의 대중교통 길찾기 화면을 개선하고 있고, 기존 화면과 저희가 바꾼 화면 중 어느 쪽이 더 쓰기 편한지 확인하려고 합니다.</p>
+    <div class="toprow"><span class="badge">${L('사용성 테스트 · 약 10분', 'Usability test · about 10 min')}</span><button class="langbtn" id="lang">${L('English', '한국어')}</button></div>
+    <h1>${L('지도 앱 대중교통 길찾기<br>사용성 테스트에 참여해 주세요', 'Please join our usability test<br>on transit route search in a map app')}</h1>
+    <p>${L('안녕하세요! 저희는 서강대학교 <b>Foundations of HCI</b> 수업을 듣는 학생들입니다. 기말 프로젝트로 네이버 지도 앱의 대중교통 길찾기 화면을 개선하고 있고, 기존 화면과 저희가 바꾼 화면 중 어느 쪽이 더 쓰기 편한지 확인하려고 합니다.',
+      'Hello! We are students in the <b>Foundations of HCI</b> course at Sogang University. For our final project, we are improving the transit route search screens of the Naver Map app, and we want to find out which is easier to use: the current screens or the ones we redesigned.')}</p>
     <div class="infobox"><ul>
-      <li>두 가지 화면으로 같은 종류의 작업을 3개씩 해보세요.</li>
+      ${L(`<li>두 가지 화면으로 같은 종류의 작업을 3개씩 해보세요.</li>
       <li>작업마다 상황이 주어집니다. 실제로 그 상황이라고 생각하고 평소처럼 써주세요.</li>
       <li>작업 시간과 누른 횟수가 자동으로 기록됩니다. 잘하고 못하고를 보는 게 아니라 <b>화면이 얼마나 편한지</b>를 보는 겁니다.</li>
-      <li>마지막에 간단한 설문이 있습니다.</li>
+      <li>마지막에 간단한 설문이 있습니다.</li>`,
+      `<li>You will do the same kinds of tasks, 3 on each of two screen designs.</li>
+      <li>Each task comes with a situation. Imagine you are really in it and use the app as you normally would.</li>
+      <li>Task time and taps are recorded automatically. We are not testing you, we are testing <b>how easy the screens are</b>.</li>
+      <li>There is a short survey at the end.</li>
+      <li>The map screens are shown in English, like the English mode of the Naver Map app.</li>`)}
     </ul></div>
-    <h2>개인정보 및 동의</h2>
-    <p class="muted">응답은 익명으로 저장되고 수업 과제 분석에만 쓰입니다. 언제든 중간에 그만둘 수 있고, 그만두면 응답은 저장되지 않습니다. 휴대폰으로 참여하는 걸 추천합니다.</p>
-    <label class="check"><input type="checkbox" id="agree"> 위 내용을 확인했고 테스트 참여에 동의합니다.</label>
+    <h2>${L('개인정보 및 동의', 'Privacy and consent')}</h2>
+    <p class="muted">${L('응답은 익명으로 저장되고 수업 과제 분석에만 쓰입니다. 언제든 중간에 그만둘 수 있고, 그만두면 응답은 저장되지 않습니다. 휴대폰으로 참여하는 걸 추천합니다.',
+      'Your responses are stored anonymously and used only for analysis in this course project. You can stop at any time, and if you stop, nothing is saved. We recommend taking part on a phone.')}</p>
+    <label class="check"><input type="checkbox" id="agree"> ${L('위 내용을 확인했고 테스트 참여에 동의합니다.', 'I have read the above and agree to take part in this test.')}</label>
   </div>
-  <div class="bottom"><button class="btn" id="next" disabled>시작하기</button></div>`;
+  <div class="bottom"><button class="btn" id="next" disabled>${L('시작하기', 'Start')}</button></div>`;
   const a = document.getElementById('agree'), n = document.getElementById('next');
   a.onchange = () => n.disabled = !a.checked;
   n.onclick = () => go();
+  document.getElementById('lang').onclick = () => { setLang(LANG === 'en' ? 'ko' : 'en'); vIntro(); };
 }
 
+// items: 저장값 문자열 배열. 화면에는 N()으로 바꾼 이름을 보여주고, 저장은 원래 값으로 한다
 function optGroup(name, items, val) {
-  return `<div class="opts" data-name="${name}">${items.map(i => `<button class="opt${val === i ? ' on' : ''}" data-v="${esc(i)}">${esc(i)}</button>`).join('')}</div>`;
+  return `<div class="opts" data-name="${name}">${items.map(i => `<button class="opt${val === i ? ' on' : ''}" data-v="${esc(i)}">${esc(N(i))}</button>`).join('')}</div>`;
 }
 
 function bindOpts(onChange) {
@@ -178,17 +217,17 @@ function bindOpts(onChange) {
 
 function vDemo() {
   const qsList = [
-    { k: 'age', t: '나이대가 어떻게 되십니까?', o: ['10대', '20대 초반', '20대 후반', '30대', '40대 이상'] },
-    { k: 'job', t: '지금 하시는 일은 무엇입니까?', o: ['대학(원)생', '직장인', '기타'] },
-    { k: 'mapApp', t: '평소에 가장 많이 쓰는 지도 앱은 무엇입니까?', o: ['네이버 지도', '카카오맵', '구글 지도', 'T맵', '기타'] },
-    { k: 'transitFreq', t: '지도 앱으로 대중교통 길찾기를 얼마나 자주 하십니까?', o: ['거의 매일', '주 2~3회', '주 1회', '월 1~2회', '거의 안 함'] }
+    { k: 'age', t: L('나이대가 어떻게 되십니까?', 'What is your age group?'), o: ['10대', '20대 초반', '20대 후반', '30대', '40대 이상'] },
+    { k: 'job', t: L('지금 하시는 일은 무엇입니까?', 'What do you currently do?'), o: ['대학(원)생', '직장인', '기타'] },
+    { k: 'mapApp', t: L('평소에 가장 많이 쓰는 지도 앱은 무엇입니까?', 'Which map app do you use most often?'), o: ['네이버 지도', '카카오맵', '구글 지도', 'T맵', '기타'] },
+    { k: 'transitFreq', t: L('지도 앱으로 대중교통 길찾기를 얼마나 자주 하십니까?', 'How often do you search for transit routes in a map app?'), o: ['거의 매일', '주 2~3회', '주 1회', '월 1~2회', '거의 안 함'] }
   ];
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <h1>먼저 간단히 알려주세요</h1>
+    <h1>${L('먼저 간단히 알려주세요', 'First, a few quick questions')}</h1>
     ${qsList.map(q => `<div class="q"><div class="qt">${q.t}</div>${optGroup(q.k, q.o, D.demo[q.k])}</div>`).join('')}
   </div>
-  <div class="bottom"><button class="btn" id="next" disabled>다음</button></div>`;
+  <div class="bottom"><button class="btn" id="next" disabled>${L('다음', 'Next')}</button></div>`;
   const n = document.getElementById('next');
   const chk = () => n.disabled = !qsList.every(q => D.demo[q.k]);
   bindOpts((k, v) => { D.demo[k] = v; chk(); });
@@ -202,17 +241,22 @@ function vRoundIntro(f) {
   const first = f.r === 0;
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">${first ? '첫 번째' : '두 번째'} 화면</span>
-    <h1>${first ? '첫 번째 화면으로<br>작업 3개를 해보겠습니다' : '이번엔 다른 화면으로<br>작업 3개를 해보겠습니다'}</h1>
-    <p>${first ? '작업마다 상황 설명이 먼저 나옵니다. 읽고 시작을 누르면 화면이 열립니다.' : '아까와 비슷한 상황이지만 장소와 버스는 다릅니다. 화면 구성도 아까와 다를 수 있습니다.'}</p>
+    <span class="badge">${first ? L('첫 번째 화면', 'First screen') : L('두 번째 화면', 'Second screen')}</span>
+    <h1>${first ? L('첫 번째 화면으로<br>작업 3개를 해보겠습니다', 'Let’s do 3 tasks<br>on the first screen') : L('이번엔 다른 화면으로<br>작업 3개를 해보겠습니다', 'Now 3 tasks<br>on a different screen')}</h1>
+    <p>${first ? L('작업마다 상황 설명이 먼저 나옵니다. 읽고 시작을 누르면 화면이 열립니다.', 'Each task starts with a short situation. Read it and tap Start to open the screen.')
+      : L('아까와 비슷한 상황이지만 장소와 버스는 다릅니다. 화면 구성도 아까와 다를 수 있습니다.', 'The situations are similar, but the places and buses are different. The screen layout may also be different.')}</p>
     <div class="infobox"><ul>
-      <li>화면 위 검은 띠에 할 일이 계속 보입니다.</li>
+      ${L(`<li>화면 위 검은 띠에 할 일이 계속 보입니다.</li>
       <li>다 했으면 화면 아래 파란 <b>답하기</b> 버튼을 눌러 주세요.</li>
       <li>도저히 못 찾겠으면 답하기에서 <b>모르겠어요</b>를 골라도 괜찮습니다.</li>
-      <li>한 작업에 최대 ${TIME_LIMIT / 60}분이 지나면 자동으로 다음으로 넘어갑니다.</li>
+      <li>한 작업에 최대 ${TIME_LIMIT / 60}분이 지나면 자동으로 다음으로 넘어갑니다.</li>`,
+      `<li>The black bar at the top always shows your task.</li>
+      <li>When you are done, tap the blue <b>Answer</b> button at the bottom.</li>
+      <li>If you really can’t find it, it’s okay to choose <b>I don’t know</b>.</li>
+      <li>After ${TIME_LIMIT / 60} minutes, the task moves on automatically.</li>`)}
     </ul></div>
   </div>
-  <div class="bottom"><button class="btn" id="next">확인</button></div>`;
+  <div class="bottom"><button class="btn" id="next">${L('확인', 'OK')}</button></div>`;
   document.getElementById('next').onclick = () => go();
 }
 
@@ -220,15 +264,15 @@ function vSituation(f) {
   const s = SC[f.r], T = TASKS[f.k];
   $app.innerHTML = `${progressBar()}
   <div class="sit">
-    <p class="muted" style="margin:0 0 10px">${f.r === 0 ? '첫 번째' : '두 번째'} 화면 · 작업 ${f.k + 1} / 3</p>
+    <p class="muted" style="margin:0 0 10px">${f.r === 0 ? L('첫 번째 화면', 'First screen') : L('두 번째 화면', 'Second screen')} · ${L('작업', 'Task')} ${f.k + 1} / 3</p>
     <div class="card">
       <div class="meta">${T.meta(s).map(m => `<span>${esc(m)}</span>`).join('')}</div>
       <p class="story">${esc(T.story(s))}</p>
       <div class="mission">${esc(T.mission(s))}</div>
     </div>
-    <p class="muted" style="margin-top:14px">시작을 누르면 시간이 재기 시작합니다.</p>
+    <p class="muted" style="margin-top:14px">${L('시작을 누르면 시간이 재기 시작합니다.', 'The timer starts when you tap Start.')}</p>
   </div>
-  <div class="bottom"><button class="btn" id="next">시작</button></div>`;
+  <div class="bottom"><button class="btn" id="next">${L('시작', 'Start')}</button></div>`;
   document.getElementById('next').onclick = () => go();
 }
 
@@ -317,7 +361,7 @@ function onTap(target) {
   run.taps++;
   const el = target.closest('button,[role=button],a,.rx-grab,.rx-dragzone,[data-k]');
   if (!el || el.classList.contains('proto-dead')) run.irr++;
-  if (el && el.getAttribute('aria-label') === '뒤로') run.backs++;
+  if (el && ['뒤로', 'Back'].includes(el.getAttribute('aria-label'))) run.backs++;
   const lab = tapLabel(target);
   if (run.taps === 1) {
     run.first = lab; run.firstMs = now;
@@ -333,17 +377,17 @@ function vTask(f) {
   <div class="taskbar">
     <div class="tt">${T.short(s)}</div>
   </div>
-  <div id="proto"><iframe id="pframe" title="길찾기 화면"></iframe><button class="answer-fab" id="found">답하기</button></div>`;
+  <div id="proto"><iframe id="pframe" title="${L('길찾기 화면', 'Route screen')}"></iframe><button class="answer-fab" id="found">${L('답하기', 'Answer')}</button></div>`;
   const fb = document.getElementById('found');
   if (fb) fb.onclick = () => askAnswer();
   const frame = document.getElementById('pframe');
   frame.onload = () => {
     try { wireFrame(frame.contentDocument); } catch (e) {}
     run.t0 = performance.now();
-    run.timer = setTimeout(() => { if (!run.done) { toast('시간이 지나서 다음으로 넘어갑니다'); finishTask(false, false, true); } }, TIME_LIMIT * 1000);
+    run.timer = setTimeout(() => { if (!run.done) { toast(L('시간이 지나서 다음으로 넘어갑니다', 'Time is up. Moving on.')); finishTask(false, false, true); } }, TIME_LIMIT * 1000);
     if (T.push) run.pushTimer = setTimeout(showMissPush, 1000);
   };
-  frame.src = s.page[run.ver] + '?r=' + Date.now();
+  frame.src = (LANG === 'en' ? s.page[run.ver].replace('.html', '_en.html') : s.page[run.ver]) + '?r=' + Date.now();
 }
 
 window.addEventListener('message', e => {
@@ -361,7 +405,7 @@ function showMissPush() {
   const s = run.s;
   const el = document.createElement('div');
   el.className = 'push';
-  el.innerHTML = `<div class="pi">버스</div><div class="pt"><b>${esc(s.topBus)}번 버스가 방금 떠났어요</b>${esc(s.stopName)} 정류장</div>`;
+  el.innerHTML = `<div class="pi">${L('버스', 'Bus')}</div><div class="pt"><b>${L(esc(s.topBus) + '번 버스가 방금 떠났어요', 'Bus ' + esc(s.topBus) + ' just left')}</b>${L(esc(s.stopName) + ' 정류장', esc(N(s.stopName)) + ' stop')}</div>`;
   document.getElementById('proto').appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
@@ -398,8 +442,8 @@ function askAnswer() {
   box.innerHTML = `<div class="dim" data-a="ansclose"></div>
     <div class="sheet"><div class="grab"></div>
       <h3>${esc(T.ask(s))}</h3>
-      ${opts.map(o => `<button class="sopt" data-ans="${esc(o)}"><span class="sn">${esc(o)}</span></button>`).join('')}
-      <button class="btn ghost" data-a="ansclose">다시 찾아볼게요</button>
+      ${opts.map(o => `<button class="sopt" data-ans="${esc(o)}"><span class="sn">${esc(N(o))}</span></button>`).join('')}
+      <button class="btn ghost" data-a="ansclose">${L('다시 찾아볼게요', 'Keep looking')}</button>
     </div>`;
   document.getElementById('proto').appendChild(box);
   box.onclick = e => {
@@ -408,8 +452,8 @@ function askAnswer() {
       run.paused = 0;
       const ansOk = a.dataset.ans === T.correct(s);
       const stateOk = T.done ? (run.last && T.done(run.last, s) ? 1 : 0) : '';
-      const L = run.last;
-      const atAnswer = L ? [screenOf(L), L.bus, s.stChoices[L.xfer || 0]].join(' · ') : '';
+      const last = run.last;
+      const atAnswer = last ? [screenOf(last), last.bus, s.stChoices[last.xfer || 0]].join(' · ') : '';
       finishTask(ansOk, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk, atAnswer });
       return;
     }
@@ -422,12 +466,12 @@ function vSeq(f) {
   let val = null;
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">${rec.ok ? '작업 완료' : '다음으로 넘어갑니다'}</span>
-    <h1>방금 작업은 얼마나 쉬웠나요?</h1>
+    <span class="badge">${rec.ok ? L('작업 완료', 'Task done') : L('다음으로 넘어갑니다', 'Moving on')}</span>
+    <h1>${L('방금 작업은 얼마나 쉬웠나요?', 'How easy was that task?')}</h1>
     <div class="likert seven opts" data-name="seq">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="opt" data-v="${n}">${n}</button>`).join('')}</div>
-    <div class="lk-lab"><span>매우 어려움</span><span>매우 쉬움</span></div>
+    <div class="lk-lab"><span>${L('매우 어려움', 'Very difficult')}</span><span>${L('매우 쉬움', 'Very easy')}</span></div>
   </div>
-  <div class="bottom"><button class="btn" id="next" disabled>다음</button></div>`;
+  <div class="bottom"><button class="btn" id="next" disabled>${L('다음', 'Next')}</button></div>`;
   const n = document.getElementById('next');
   bindOpts((k, v) => { val = Number(v); n.disabled = false; });
   n.onclick = () => { D.rounds[f.r].seq[f.k] = val; go(); };
@@ -437,14 +481,14 @@ function vSurvey(f) {
   const ans = {};
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">${f.r === 0 ? '첫 번째' : '두 번째'} 화면 설문</span>
-    <h1>방금 쓴 화면은 어땠나요?</h1>
-    <p class="muted">1 = 전혀 아니다, 5 = 매우 그렇다</p>
-    ${SURVEY.map((q, i) => `<div class="q"><div class="qt">${i + 1}. ${q.t}</div>
+    <span class="badge">${f.r === 0 ? L('첫 번째 화면 설문', 'First screen survey') : L('두 번째 화면 설문', 'Second screen survey')}</span>
+    <h1>${L('방금 쓴 화면은 어땠나요?', 'How was the screen you just used?')}</h1>
+    <p class="muted">${L('1 = 전혀 아니다, 5 = 매우 그렇다', '1 = Strongly disagree, 5 = Strongly agree')}</p>
+    ${SURVEY.map((q, i) => `<div class="q"><div class="qt">${i + 1}. ${L(q.t, q.en)}</div>
       <div class="likert opts" data-name="${q.k}">${[1, 2, 3, 4, 5].map(n => `<button class="opt" data-v="${n}">${n}</button>`).join('')}</div>
-      <div class="lk-lab"><span>전혀 아니다</span><span>매우 그렇다</span></div></div>`).join('')}
+      <div class="lk-lab"><span>${L('전혀 아니다', 'Strongly disagree')}</span><span>${L('매우 그렇다', 'Strongly agree')}</span></div></div>`).join('')}
   </div>
-  <div class="bottom"><button class="btn" id="next" disabled>다음</button></div>`;
+  <div class="bottom"><button class="btn" id="next" disabled>${L('다음', 'Next')}</button></div>`;
   const n = document.getElementById('next');
   bindOpts((k, v) => { ans[k] = Number(v); n.disabled = SURVEY.some(q => !ans[q.k]); });
   n.onclick = () => { D.rounds[f.r].survey = ans; go(); };
@@ -453,15 +497,15 @@ function vSurvey(f) {
 function vFinal() {
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <h1>마지막 질문입니다</h1>
-    <div class="q"><div class="qt">두 화면 중 어느 쪽이 더 쓰기 편했나요?</div>${optGroup('prefer', ['첫 번째 화면', '두 번째 화면', '비슷했다'], D.prefer)}</div>
-    <div class="q"><div class="qt">불편했던 점이나 좋았던 점이 있으면 자유롭게 적어주세요. (선택)</div><textarea id="cmt" placeholder="예) 버스 바꾸는 버튼을 찾기 어려웠어요"></textarea></div>
+    <h1>${L('마지막 질문입니다', 'Last questions')}</h1>
+    <div class="q"><div class="qt">${L('두 화면 중 어느 쪽이 더 쓰기 편했나요?', 'Which of the two screens was easier to use?')}</div>${optGroup('prefer', ['첫 번째 화면', '두 번째 화면', '비슷했다'], D.prefer)}</div>
+    <div class="q"><div class="qt">${L('불편했던 점이나 좋았던 점이 있으면 자유롭게 적어주세요. (선택)', 'Feel free to write anything you found inconvenient or liked. (optional)')}</div><textarea id="cmt" placeholder="${L('예) 버스 바꾸는 버튼을 찾기 어려웠어요', 'e.g. It was hard to find the button to change buses')}"></textarea></div>
   </div>
-  <div class="bottom"><button class="btn" id="next" disabled>제출하기</button></div>`;
+  <div class="bottom"><button class="btn" id="next" disabled>${L('제출하기', 'Submit')}</button></div>`;
   const n = document.getElementById('next');
   bindOpts((k, v) => { D.prefer = v; n.disabled = false; });
   n.onclick = async () => {
-    n.disabled = true; n.textContent = '제출 중...';
+    n.disabled = true; n.textContent = L('제출 중...', 'Submitting...');
     D.comment = document.getElementById('cmt').value.trim();
     await submit();
     go();
@@ -470,7 +514,7 @@ function vFinal() {
 
 function flatRow() {
   const row = {
-    submittedAt: new Date().toISOString(), pid: D.pid, order: D.order, mode: D.mode, device: D.device,
+    submittedAt: new Date().toISOString(), pid: D.pid, lang: D.lang || LANG, order: D.order, mode: D.mode, device: D.device,
     screen: `${screen.width}x${screen.height}`, ...D.demo
   };
   const byVer = {};
@@ -521,15 +565,15 @@ async function submit() {
 function vDone() {
   $app.innerHTML = `${progressBar()}
   <div class="page">
-    <span class="badge">완료</span>
-    <h1>참여해 주셔서 감사합니다!</h1>
-    <p>응답이 저장되었습니다. 저희 기말 프로젝트에 큰 도움이 됩니다.</p>
-    <h2>스타벅스 기프티콘 추첨 (선택)</h2>
-    <p>참여해 주신 분 중 추첨을 통해 스타벅스 기프티콘을 드립니다. 원하시면 휴대폰 번호를 남겨주세요.</p>
-    <p class="muted">번호는 응답 내용과 따로 저장되고, 경품 발송에만 쓰인 뒤 발송이 끝나면 바로 삭제됩니다.</p>
+    <span class="badge">${L('완료', 'Done')}</span>
+    <h1>${L('참여해 주셔서 감사합니다!', 'Thank you for taking part!')}</h1>
+    <p>${L('응답이 저장되었습니다. 저희 기말 프로젝트에 큰 도움이 됩니다.', 'Your responses have been saved. This helps our final project a lot.')}</p>
+    <h2>${L('스타벅스 기프티콘 추첨 (선택)', 'Starbucks gift card draw (optional)')}</h2>
+    <p>${L('참여해 주신 분 중 추첨을 통해 스타벅스 기프티콘을 드립니다. 원하시면 휴대폰 번호를 남겨주세요.', 'We will give Starbucks mobile gift cards to randomly selected participants. If you would like to enter, leave your Korean mobile number.')}</p>
+    <p class="muted">${L('번호는 응답 내용과 따로 저장되고, 경품 발송에만 쓰인 뒤 발송이 끝나면 바로 삭제됩니다.', 'Your number is stored separately from your responses, used only to send the gift, and deleted right after sending.')}</p>
     <input type="tel" id="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13">
-    <label class="check" style="margin-top:10px"><input type="checkbox" id="pagree"> 경품 발송을 위한 휴대폰 번호 수집에 동의합니다.</label>
-    <button class="btn" id="enter" style="margin-top:14px" disabled>응모하기</button>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="pagree"> ${L('경품 발송을 위한 휴대폰 번호 수집에 동의합니다.', 'I agree to the collection of my phone number for sending the gift.')}</label>
+    <button class="btn" id="enter" style="margin-top:14px" disabled>${L('응모하기', 'Enter')}</button>
     <p class="muted" id="emsg" style="margin-top:10px"></p>
   </div>`;
   const ph = document.getElementById('phone'), ag = document.getElementById('pagree'), en = document.getElementById('enter');
@@ -542,16 +586,17 @@ function vDone() {
   };
   ag.onchange = chk;
   en.onclick = async () => {
-    en.disabled = true; en.textContent = '응모 중...';
+    en.disabled = true; en.textContent = L('응모 중...', 'Entering...');
     await post({ type: 'contact', phone: ph.value.trim(), at: new Date().toISOString() });
-    en.textContent = '응모 완료';
+    en.textContent = L('응모 완료', 'Entered');
     ph.disabled = true; ag.disabled = true;
-    document.getElementById('emsg').textContent = '응모되었습니다. 당첨되면 문자로 연락드리겠습니다.';
+    document.getElementById('emsg').textContent = L('응모되었습니다. 당첨되면 문자로 연락드리겠습니다.', 'You are entered. We will text you if you win.');
   };
 }
 
 async function init() {
-  $app.innerHTML = '<div class="page"><p class="muted">불러오는 중...</p></div>';
+  setLang(LANG);
+  $app.innerHTML = '<div class="page"><p class="muted">' + L('불러오는 중...', 'Loading...') + '</p></div>';
   D.mode = qs.get('mode') || 'remote';
   D.device = detectDevice();
   D.startedAt = new Date().toISOString();
