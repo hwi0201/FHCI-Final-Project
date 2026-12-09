@@ -545,6 +545,7 @@ class Component extends DCLogic {
   advance() {
     const s = this.state;
     if (s.step === 0) { this.setState({ step: 1, rtick: s.rtick + 1 }); return; } // 1번째: 갱신되는 순간
+    return; // 테스트에서는 버스가 지나가는 각본을 쓰지 않는다 (새로고침해도 T1 정답 버스가 사라지지 않게)
     if (s.step !== 1) return;
     if (true) { this.setState({ step: 2, rtick: s.rtick + 1 }); return; }
     // 2번째: 고른 M6724을 놓쳤다 → 가장 빨리 도착하는 753으로 자동 교체
