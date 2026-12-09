@@ -389,7 +389,6 @@ function finishTask(ok, gaveUp, timeout, extra = {}) {
 
 function askAnswer() {
   const T = run.T, s = run.s;
-  const pausedAt = performance.now();
   run.paused = 1;
   const opts = [...T.choices(s)].sort(() => Math.random() - 0.5);
   opts.push('모르겠어요');
@@ -408,10 +407,10 @@ function askAnswer() {
       run.paused = 0;
       const ansOk = a.dataset.ans === T.correct(s);
       const stateOk = T.done ? (run.last && T.done(run.last, s) ? 1 : 0) : '';
-      finishTask(ansOk && stateOk !== 0, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk, at: pausedAt });
+      finishTask(ansOk && stateOk !== 0, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk });
       return;
     }
-    if (e.target.closest('[data-a="ansclose"]')) { run.t0 += performance.now() - pausedAt; run.paused = 0; box.remove(); }
+    if (e.target.closest('[data-a="ansclose"]')) { run.paused = 0; box.remove(); }
   };
 }
 
