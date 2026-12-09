@@ -382,6 +382,7 @@ function finishTask(ok, gaveUp, timeout, extra = {}) {
   };
   if (extra.answer !== undefined) rec.answer = extra.answer;
   if (extra.stateOk !== undefined) rec.stateOk = extra.stateOk;
+  if (extra.atAnswer !== undefined) rec.atAnswer = extra.atAnswer;
   D.rounds[run.r] = D.rounds[run.r] || { ver: run.ver, scenario: run.s.id, tasks: [], seq: [], survey: {} };
   D.rounds[run.r].tasks[run.k] = rec;
   setTimeout(() => go(), 250);
@@ -407,7 +408,9 @@ function askAnswer() {
       run.paused = 0;
       const ansOk = a.dataset.ans === T.correct(s);
       const stateOk = T.done ? (run.last && T.done(run.last, s) ? 1 : 0) : '';
-      finishTask(ansOk && stateOk !== 0, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk });
+      const L = run.last;
+      const atAnswer = L ? [screenOf(L), L.bus, s.stChoices[L.xfer || 0]].join(' · ') : '';
+      finishTask(ansOk, a.dataset.ans === '모르겠어요', false, { answer: a.dataset.ans, stateOk, atAnswer });
       return;
     }
     if (e.target.closest('[data-a="ansclose"]')) { run.paused = 0; box.remove(); }
@@ -482,6 +485,7 @@ function flatRow() {
       row[p + 'seq'] = r.seq[k];
       if (t.answer !== undefined) row[p + 'answer'] = t.answer;
       if (t.stateOk !== undefined && t.stateOk !== '') row[p + 'stateOk'] = t.stateOk;
+      if (t.atAnswer !== undefined) row[p + 'atAnswer'] = t.atAnswer;
       row[p + 'log'] = t.log;
     });
     SURVEY.forEach(q => { row[`${v}_${q.k}`] = r.survey[q.k]; });
