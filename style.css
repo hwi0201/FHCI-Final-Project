@@ -55,7 +55,9 @@ input[type=tel] { width: 100%; height: 52px; border: 1.5px solid #dde2e7; border
 .sit .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .sit .meta span { font-size: 13px; font-weight: 600; background: #f1f3f5; color: #4a515a; padding: 6px 10px; border-radius: 8px; }
 .sit .story { font-size: 16px; line-height: 1.75; color: #2a2e34; margin: 0 0 16px; }
-.sit .mission { border-top: 1px dashed #dde2e7; padding-top: 14px; font-size: 16px; line-height: 1.6; font-weight: 700; color: #1a73e8; }
+.sit .mission { border-top: 1px dashed #dde2e7; padding-top: 14px; font-size: 17px; line-height: 1.6; font-weight: 500; color: #1f2329; }
+.sit .mission b { font-weight: 800; color: #1a73e8; }
+.sit .hint { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
 
 .taskbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: #1d1f23; color: #fff; }
 .taskbar .tt { flex: 1; font-size: 13px; line-height: 1.4; }

@@ -37,9 +37,8 @@ const TASKS = [
     meta: s => L([s.depart, s.from + ' 앞', s.destName + ' 가는 길'], [s.depart, 'At ' + N(s.from), 'To ' + N(s.destName)]),
     story: s => L(`${s.from}에서 ${s.destName}까지 가려고 지도 앱으로 길찾기를 켰어요. 정류장으로 걸어가는데 타려던 ${s.topBus}번 버스가 눈앞에서 떠나버렸어요.`,
       `You opened the map app to get from ${N(s.from)} to ${N(s.destName)}. On your way to the bus stop, the bus ${s.topBus} you were going to take just left in front of you.`),
-    mission: s => L(`${s.destName}에 가장 빨리 도착하는 다른 버스로 경로를 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
-      `Change your route to the other bus that gets you to ${N(s.destName)} the earliest, then tap 'Answer' below.`),
-    short: s => L(`${s.destName}에 <b>가장 빨리 도착하는 다른 버스</b>로 경로 바꾸기`, `Change to the <b>other bus that arrives earliest</b> at ${N(s.destName)}`),
+    mission: s => L(`${s.destName}에 <b>가장 빨리 도착하는 다른 버스</b>로 바꿔 주세요.`,
+      `Switch to the <b>other bus that arrives earliest</b> at ${N(s.destName)}.`),
     done: (st, s) => st.screen === 'detail' && st.bus === s.fastBus,
     ask: s => L('어느 버스로 바꿨나요?', 'Which bus did you change to?'),
     choices: s => s.busChoices,
@@ -52,9 +51,8 @@ const TASKS = [
     meta: s => L([s.depart, s.from + ' 앞', '무릎 통증'], [s.depart, 'At ' + N(s.from), 'Knee pain']),
     story: s => L(`어제 운동하다가 무릎을 다쳐서 계단을 오르내리기가 힘들어요. 버스에서 내려 지하철로 갈아탈 때 계단이 없는 길로 가고 싶어요.`,
       `You hurt your knee while exercising yesterday, so stairs are hard for you. When you get off the bus and transfer to the subway, you want a way without stairs.`),
-    mission: s => L(`계단 없이 2호선으로 갈아탈 수 있는 역으로 환승역을 바꾼 다음, 아래 '답하기'를 눌러 주세요.`,
-      `Change your transfer to a station where you can get on Line 2 without stairs, then tap 'Answer' below.`),
-    short: s => L(`<b>계단 없는 역</b>으로 환승역 바꾸기`, `Change the transfer to a <b>station without stairs</b>`),
+    mission: s => L(`환승역을 <b>계단 없이 갈아탈 수 있는 역</b>으로 바꿔 주세요.`,
+      `Change the transfer to a <b>station with no stairs</b>.`),
     done: (st) => st.screen === 'detail' && st.xfer === 1,
     ask: s => L('어느 역에서 갈아타는 걸로 바꿨나요?', 'Which station did you change the transfer to?'),
     choices: s => s.stChoices,
@@ -66,9 +64,8 @@ const TASKS = [
     meta: s => L([s.depart, s.from + ' 앞', '캐리어'], [s.depart, 'At ' + N(s.from), 'Suitcase']),
     story: s => L(`큰 캐리어를 끌고 있어서 계단이 있으면 힘들어요. 가장 위에 있는 ${s.topBus}번 경로로 가려고 하는데, 버스에서 내려 지하철역까지 걸어가는 길에 계단이 있는지 미리 확인하고 싶어요.`,
       `You are pulling a big suitcase, so stairs are a problem. You plan to take the top route (bus ${s.topBus}), and you want to check in advance whether there are stairs on the walk from the bus stop to the subway station.`),
-    mission: s => L(`가장 위 경로에서 버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있는지 확인한 다음, 아래 '답하기'를 눌러 주세요.`,
-      `On the top route, check whether there are stairs on the walk from the bus to ${N(s.firstSt)} station, then tap 'Answer' below.`),
-    short: s => L(`가장 위 경로, <b>${s.firstSt}까지 걷는 길에 계단</b>이 있는지 확인`, `Top route: are there <b>stairs on the walk to ${N(s.firstSt)}</b>?`),
+    mission: s => L(`가장 위 경로에서 <b>${s.firstSt}까지 걷는 길에 계단이 있는지</b> 확인해 주세요.`,
+      `On the top route, check <b>if there are stairs on the walk to ${N(s.firstSt)}</b>.`),
     ask: s => L(`버스에서 내린 뒤 ${s.firstSt}까지 걸어가는 길에 계단이 있나요?`, `Are there stairs on the walk from the bus to ${N(s.firstSt)} station?`),
     choices: s => ['계단 있음', '계단 없음'],
     correct: s => '계단 있음',
@@ -263,7 +260,8 @@ function vSituation(f) {
     <div class="card">
       <div class="meta">${T.meta(s).map(m => `<span>${esc(m)}</span>`).join('')}</div>
       <p class="story">${esc(T.story(s))}</p>
-      <div class="mission">${esc(T.mission(s))}</div>
+      <div class="mission">${T.mission(s)}</div>
+      <p class="hint">${L("찾았으면 화면 아래 '답하기'를 눌러 주세요.", "When you find it, tap 'Answer' at the bottom.")}</p>
     </div>
     <p class="muted" style="margin-top:14px">${L('시작을 누르면 시간이 재기 시작합니다.', 'The timer starts when you tap Start.')}</p>
   </div>
@@ -356,6 +354,7 @@ function onTap(target) {
   run.taps++;
   const el = target.closest('button,[role=button],a,.rx-grab,.rx-dragzone,[data-k]');
   if (!el || el.classList.contains('proto-dead')) run.irr++;
+  if (el && el.classList.contains('proto-dead')) toast(L('이 테스트에서는 쓰지 않는 기능입니다', 'This feature is not used in this test'), 1600);
   if (el && ['뒤로', 'Back'].includes(el.getAttribute('aria-label'))) run.backs++;
   const lab = tapLabel(target);
   if (run.taps === 1) {
@@ -370,7 +369,7 @@ function vTask(f) {
   const T = run.T, s = run.s;
   $app.innerHTML = `
   <div class="taskbar">
-    <div class="tt">${T.short(s)}</div>
+    <div class="tt">${T.mission(s)}</div>
   </div>
   <div id="proto"><iframe id="pframe" title="${L('길찾기 화면', 'Route screen')}"></iframe><button class="answer-fab" id="found">${L('답하기', 'Answer')}</button></div>`;
   const fb = document.getElementById('found');
