@@ -129,7 +129,7 @@ async function assignOrder() {
 }
 
 function buildFlow() {
-  flow = [{ t: 'intro' }, { t: 'demo' }];
+  flow = [{ t: 'intro' }, { t: 'demo' }, { t: 'tutorial' }];
   for (let r = 0; r < 2; r++) {
     flow.push({ t: 'roundIntro', r });
     for (let k = 0; k < 3; k++) {
@@ -147,7 +147,8 @@ function go(n) {
   const f = flow[step];
   window.scrollTo(0, 0);
   document.getElementById('toast').classList.remove('on');
-  ({ intro: vIntro, demo: vDemo, roundIntro: vRoundIntro, situation: vSituation, task: vTask, seq: vSeq, survey: vSurvey, final: vFinal, done: vDone })[f.t](f);
+  const cz = document.getElementById('coach'); if (cz) cz.remove();
+  ({ intro: vIntro, demo: vDemo, tutorial: vTutorial, roundIntro: vRoundIntro, situation: vSituation, task: vTask, seq: vSeq, survey: vSurvey, final: vFinal, done: vDone })[f.t](f);
 }
 
 function progressBar() {
@@ -266,6 +267,153 @@ function vSituation(f) {
     <p class="muted" style="margin-top:14px">${L('시작을 누르면 시간이 재기 시작합니다.', 'The timer starts when you tap Start.')}</p>
   </div>
   <div class="bottom"><button class="btn" id="next">${L('시작', 'Start')}</button></div>`;
+  document.getElementById('next').onclick = () => go();
+}
+
+// ===== 튜토리얼: 게임처럼 화면을 어둡게 하고 한 곳만 밝혀서 직접 눌러보게 한다 (기록 안 함) =====
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function coachRect(el) {
+  const r = el.getBoundingClientRect();
+  const fe = el.ownerDocument.defaultView.frameElement;
+  if (!fe) return r;
+  const f = fe.getBoundingClientRect();
+  return { left: r.left + f.left, top: r.top + f.top, right: r.right + f.left, bottom: r.bottom + f.top, width: r.width, height: r.height };
+}
+
+// o: { n, el, text, tap, btn, delay }  tap이면 그 자리를 눌러야, 아니면 버튼을 눌러야 넘어간다
+function coachStep(o) {
+  return new Promise(async resolve => {
+    if (o.delay) await wait(o.delay);
+    let cz = document.getElementById('coach');
+    if (!cz) { cz = document.createElement('div'); cz.id = 'coach'; document.body.appendChild(cz); }
+    const el = o.el || null;
+    if (el && el.ownerDocument !== document) el.scrollIntoView({ block: 'nearest' });
+    await wait(60);
+    const app = $app.getBoundingClientRect();
+    const P = 6;
+    let html = '';
+    let r = null;
+    if (el) {
+      const b = coachRect(el);
+      r = { l: b.left - P, t: b.top - P, w: b.width + P * 2, h: b.height + P * 2 };
+      r.b = r.t + r.h; r.r = r.l + r.w;
+      html += `<div class="c-hole${o.tap ? ' tap' : ''}" style="left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px"></div>`;
+      if (o.tap) {
+        // 구멍 바깥만 막는다: 표시된 곳은 실제로 눌린다
+        const W = innerWidth, H = innerHeight;
+        html += `<div class="c-block" style="left:0;top:0;width:${W}px;height:${Math.max(0, r.t)}px"></div>
+          <div class="c-block" style="left:0;top:${r.b}px;width:${W}px;height:${Math.max(0, H - r.b)}px"></div>
+          <div class="c-block" style="left:0;top:${r.t}px;width:${Math.max(0, r.l)}px;height:${r.h}px"></div>
+          <div class="c-block" style="left:${r.r}px;top:${r.t}px;width:${Math.max(0, W - r.r)}px;height:${r.h}px"></div>`;
+      } else html += '<div class="c-block" style="inset:0"></div>';
+    } else html += '<div class="c-dim"></div>';
+    html += `<div class="c-bub" style="left:${app.left + 16}px;width:${app.width - 32}px">
+      <div class="c-step">${L('연습', 'Practice')} ${o.n} / 10</div>
+      <div class="c-txt">${o.text}</div>
+      ${o.tap ? `<div class="c-tapnote">${L('👆 밝게 표시된 곳을 눌러 보세요', '👆 Tap the highlighted spot')}</div>` : `<button class="c-go">${o.btn || L('다음', 'Next')}</button>`}
+    </div>`;
+    cz.innerHTML = html;
+    const bub = cz.querySelector('.c-bub');
+    const bh = bub.offsetHeight;
+    let top;
+    if (!r) top = app.top + (app.height - bh) / 2;
+    else if (r.b + 14 + bh < innerHeight - 8) top = r.b + 14;
+    else if (r.t - 14 - bh > 8) top = r.t - 14 - bh;
+    else top = Math.max(8, innerHeight - bh - 8);
+    bub.style.top = top + 'px';
+    const end = () => { cz.innerHTML = ''; resolve(); };
+    if (o.tap) {
+      const h = () => { el.removeEventListener('click', h); setTimeout(end, 250); };
+      el.addEventListener('click', h);
+    } else cz.querySelector('.c-go').onclick = end;
+  });
+}
+
+async function vTutorial() {
+  const story = L('친구와 저녁 늦게 카페에서 만나기로 했어요. 늦게까지 여는 곳이면 좋겠어요.', 'You are meeting a friend at a cafe late in the evening. You want a place that stays open late.');
+  const mission = L('<b>가장 늦게까지 여는 카페</b>를 찾아 주세요.', 'Find the <b>cafe that stays open the latest</b>.');
+  $app.innerHTML = `${progressBar()}
+  <div class="sit">
+    <p class="muted" style="margin:0 0 10px">${L('연습', 'Practice')}</p>
+    <div class="card">
+      <div class="meta"><span>${L('연습', 'Practice')}</span><span>${L('기록되지 않음', 'Not recorded')}</span></div>
+      <p class="story">${story}</p>
+      <div class="mission">${mission}</div>
+      <p class="hint">${L("찾았으면 화면 아래 '답하기'를 눌러 주세요.", "When you find it, tap 'Answer' at the bottom.")}</p>
+    </div>
+  </div>
+  <div class="bottom"><button class="btn" id="next">${L('시작', 'Start')}</button></div>`;
+  const q = s => document.querySelector(s);
+  await coachStep({ n: 1, text: L('본 테스트 전에 <b>연습</b>을 한 번 해 보겠습니다.<br>연습은 기록되지 않으니 편하게 해 보세요.', 'Let’s do one <b>practice</b> round before the real test.<br>Nothing is recorded, so relax.'), btn: L('좋아요', 'OK') });
+  await coachStep({ n: 2, el: q('.story'), text: L('작업마다 먼저 <b>상황</b>이 나옵니다.', 'Each task starts with a <b>situation</b>.') });
+  await coachStep({ n: 3, el: q('.mission'), text: L('<b>할 일</b>은 여기에 있습니다.<br>파란 굵은 글씨가 핵심입니다.', 'Your <b>task</b> is here.<br>The bold blue words are the key.') });
+  await coachStep({ n: 4, el: q('#next'), tap: true, text: L('다 읽었으면 <b>시작</b>을 누릅니다.', 'When you’re ready, tap <b>Start</b>.') });
+
+  $app.innerHTML = `
+  <div class="taskbar"><div class="tt">${mission}</div></div>
+  <div id="proto"><iframe id="pframe" title="${L('연습 화면', 'Practice screen')}"></iframe><button class="answer-fab" id="found">${L('답하기', 'Answer')}</button></div>`;
+  const frame = q('#pframe');
+  // 답하기는 안내와 상관없이 처음부터 작동한다
+  let sheetCoached = false;
+  q('#found').onclick = async () => {
+    const cafes = [['ongi', L('카페 온기', 'Cafe Ongi')], ['sodam', L('소담 커피', 'Sodam Coffee')], ['bam', L('밤편지', 'Bampyeonji')]];
+    const opts = cafes.sort(() => Math.random() - 0.5);
+    opts.push(['?', L('모르겠어요', 'I don’t know')]);
+    const box = document.createElement('div');
+    box.id = 'ansbox';
+    box.innerHTML = `<div class="dim" data-a="ansclose"></div>
+      <div class="sheet"><div class="grab"></div>
+        <h3>${L('가장 늦게까지 여는 카페는 어디인가요?', 'Which cafe stays open the latest?')}</h3>
+        ${opts.map(([id, nm]) => `<button class="sopt" data-ans="${id}"><span class="sn">${esc(nm)}</span></button>`).join('')}
+        <button class="btn ghost" data-a="ansclose">${L('다시 찾아볼게요', 'Keep looking')}</button>
+      </div>`;
+    box.onclick = e => {
+      const a = e.target.closest('[data-ans]');
+      if (a) { tutorialEnd(a.dataset.ans === 'sodam'); return; }
+      if (e.target.closest('[data-a="ansclose"]')) box.remove();
+    };
+    q('#proto').appendChild(box);
+    if (!sheetCoached) {
+      sheetCoached = true;
+      await coachStep({ n: 10, el: box.querySelector('.sheet'), delay: 650, text: L('알맞은 답을 고릅니다.<br>정말 모르겠으면 <b>모르겠어요</b>를 골라도 괜찮습니다.', 'Pick the right answer.<br>If you really can’t tell, <b>I don’t know</b> is okay.'), btn: L('알겠어요', 'Got it') });
+    }
+  };
+  await new Promise(r => { frame.onload = r; frame.src = 'practice.html?' + (LANG === 'en' ? 'lang=en&' : '') + 'r=' + Date.now(); });
+  await wait(200);
+  await coachStep({ n: 5, el: q('.taskbar'), text: L('작업하는 동안 할 일은 <b>화면 맨 위</b>에 계속 보입니다.', 'While you work, the task stays at the <b>top of the screen</b>.') });
+  // 연습 화면 안을 가리키는 단계: 화면 안에 접근할 수 없으면 건너뛴다
+  let fd = null;
+  try { fd = frame.contentDocument; if (!fd.querySelector('[data-id="ongi"]')) fd = null; } catch (e) { fd = null; }
+  if (fd) {
+    await coachStep({ n: 6, el: fd.querySelector('[data-id="ongi"]'), tap: true, text: L('자세한 정보를 보려면 <b>카드</b>를 누릅니다.', 'Tap a <b>card</b> to see details.') });
+    await coachStep({ n: 7, el: fd.getElementById('row-hours'), delay: 150, text: L('여기에 <b>영업시간</b>이 나옵니다.<br>카페 온기는 21시까지네요.', 'The <b>hours</b> are shown here.<br>Cafe Ongi is open until 21:00.') });
+    await coachStep({ n: 8, el: fd.getElementById('back'), tap: true, text: L('다른 카페를 보려면 <b>뒤로</b> 갑니다.', 'Go <b>back</b> to see other cafes.') });
+  }
+  await coachStep({ n: 9, text: L('이제 <b>직접</b> 해 보세요!<br>나머지 카페도 열어 보고, 답을 찾으면 아래 <b>답하기</b>를 누릅니다.', 'Now try it <b>yourself</b>!<br>Open the other cafes, and when you find the answer, tap <b>Answer</b> at the bottom.'), btn: L('직접 해 볼게요', 'I’ll try') });
+}
+
+function tutorialEnd(ok) {
+  const cz = document.getElementById('coach'); if (cz) cz.remove();
+  $app.innerHTML = `${progressBar()}
+  <div class="page">
+    <span class="badge">${L('연습 완료', 'Practice done')}</span>
+    <h1>${ok ? L('정답입니다! 🎉', 'Correct! 🎉') : L('아쉬워요!', 'Not quite!')}</h1>
+    ${ok ? '' : `<p>${L('정답은 <b>소담 커피</b>입니다. 23시까지 엽니다.', 'The answer is <b>Sodam Coffee</b>. It is open until 23:00.')}</p>`}
+    <h2>${L('본 테스트도 똑같이 하면 됩니다', 'The real test works the same way')}</h2>
+    <div class="infobox"><ul>
+      ${L(`<li>상황과 할 일을 읽고 <b>시작</b>을 누릅니다.</li>
+      <li>화면을 직접 눌러 보며 정보를 찾습니다.</li>
+      <li>찾았으면 <b>답하기</b>를 누르고 답을 고릅니다.</li>
+      <li>테스트에서 쓰지 않는 버튼은 눌러도 안내만 뜹니다.</li>`,
+      `<li>Read the situation and task, then tap <b>Start</b>.</li>
+      <li>Tap around the screen to find the information.</li>
+      <li>When you find it, tap <b>Answer</b> and pick your answer.</li>
+      <li>Buttons not used in this test only show a short notice.</li>`)}
+    </ul></div>
+    <p class="muted">${L('이제부터는 시간과 누른 횟수가 기록됩니다. 평소처럼 편하게 해 주세요.', 'From now on, time and taps are recorded. Just use it as you normally would.')}</p>
+  </div>
+  <div class="bottom"><button class="btn" id="next">${L('본 테스트 시작', 'Start the test')}</button></div>`;
   document.getElementById('next').onclick = () => go();
 }
 
